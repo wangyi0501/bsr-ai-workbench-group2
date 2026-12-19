@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="Wnj1HYCkz5hvrLFRNCUQTv"><head data-page-node-id="CxI4ZaHdhG6eDPX21QDdNS">
+<meta charset="utf-8" data-page-node-id="b1fGSdWnJBORCjZ2i6uO6n">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-page-node-id="Nq3Q94VNa75NdEmOYIJCSa">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="nRpfdsKKOpRDaJbRmPuRf9">
+<meta http-equiv="Pragma" content="no-cache" data-page-node-id="ECxoAA0H4Cjz56rQYa6DwH">
+<meta http-equiv="Expires" content="0" data-page-node-id="1AVaXaEpxHKEy3TOxMppc8">
+<meta name="theme-color" content="#0E4478" data-page-node-id="84DxvnmcT2Fy1rEpUBpUZd">
+<title>队员登录 · 蓝天救援 AI 工作台</title>
+<style>
+:root{
+  --ink:#0C1B2E; --ink2:#3C5069; --ink3:#6B7E95; --ink4:#98A8BC;
+  --line:#E4EBF5; --field:#F4F7FC;
+  --blue:#0E4478; --blue-m:#0D528F; --blue-l:#1B6BF2; --blue-deep:#082F55;
+  --acc:#F08A24; --acc-d:#D9740F;
+  --bad:#C0392F;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;color:#fff;
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+  background:#0E4478;
+  min-height:100%;
+  overflow-x:hidden;
+}
+/* ---------- 背景装饰 ---------- */
+.bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.bg .wing{position:absolute;right:-58px;top:96px;width:330px;height:330px;opacity:.10}
+.bg .glow{display:none}
+.bg .ridge{position:absolute;left:0;right:0;bottom:0;height:180px;opacity:.5}
+
+/* ---------- 状态栏 ---------- */
+.sbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 22px 0;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+.sbar .right{display:flex;align-items:center;gap:5px;opacity:.94}
+
+/* ---------- 主体 ---------- */
+.page{position:relative;z-index:2;min-height:calc(100vh - 34px);display:flex;flex-direction:column;
+  align-items:center;padding:0 22px;max-width:460px;margin:0 auto}
+
+/* 品牌区 */
+.brand{padding-top:34px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.logo{width:92px;height:92px;position:relative;display:grid;place-items:center}
+.logo img,.logo svg{width:92px;height:92px;display:block;position:relative}
+.brand h1{margin:13px 0 0;font-size:23px;font-weight:600;letter-spacing:.26em;text-indent:.26em}
+.brand .en{margin-top:6px;font-family:var(--mono);font-size:9.4px;letter-spacing:.30em;
+  color:rgba(255,255,255,.62);text-indent:.30em}
+.brand .tag{margin-top:11px;display:inline-flex;align-items:center;gap:7px;font-size:11.6px;
+  color:rgba(255,255,255,.80);background:rgba(255,255,255,.10);
+  border:.5px solid rgba(255,255,255,.20);border-radius:99px;padding:5px 12px}
+.brand .tag i{width:4px;height:4px;border-radius:50%;background:#FFB25E;display:block}
+.brand .slogan{margin:0 0 14px;font-size:11.6px;letter-spacing:.42em;text-indent:.42em;
+  color:#BFE0FF;opacity:.92;font-weight:400}
+
+/* 登录卡片 */
+.card{width:100%;margin-top:20px;background:#fff;border-radius:20px;padding:18px 18px 16px;
+  box-shadow:0 22px 46px -20px rgba(2,17,40,.62), 0 2px 0 rgba(255,255,255,.5) inset;
+  color:var(--ink)}
+.card h2{margin:0;font-size:16.5px;font-weight:600;letter-spacing:.01em}
+.card .sub{margin-top:5px;font-size:11.6px;color:var(--ink3);line-height:1.5}
+
+.fld{margin-top:13px}
+.fld > label{display:flex;align-items:baseline;gap:6px;font-size:11.8px;color:var(--ink2);font-weight:500;margin-bottom:7px}
+.fld > label em{font-style:normal;font-size:10.4px;color:var(--ink4);font-weight:400}
+.inp{position:relative;display:flex;align-items:center;height:49px;background:var(--field);
+  border:1px solid var(--line);border-radius:13px;transition:border-color .16s, box-shadow .16s, background .16s}
+.inp:focus-within{border-color:var(--blue-l);background:#fff;box-shadow:0 0 0 3.5px rgba(27,107,242,.12)}
+.inp.bad{border-color:#E3A9A3;background:#FDF5F4}
+.inp .ic{flex:none;width:42px;display:grid;place-items:center;color:#8FA3BB}
+.inp:focus-within .ic{color:var(--blue-l)}
+.inp input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:none;
+  font:inherit;font-size:14.5px;color:var(--ink);letter-spacing:.01em;padding-right:6px}
+.inp input::placeholder{color:#A9B7C8;font-size:13.4px;letter-spacing:0}
+.inp .tail{flex:none;padding-right:9px}
+.eye{width:33px;height:33px;border:0;background:transparent;border-radius:9px;display:grid;place-items:center;
+  color:#8FA3BB;cursor:pointer}
+.eye:active{background:#E9EFF8}
+.eye.on{color:var(--blue-l)}
+
+.row2{display:flex;align-items:center;justify-content:space-between;margin-top:13px;gap:10px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);cursor:pointer;user-select:none}
+.chk input{position:absolute;opacity:0;width:0;height:0}
+.chk .box{width:17px;height:17px;border-radius:5.5px;border:1.4px solid #C6D3E4;background:#fff;
+  display:grid;place-items:center;transition:.15s}
+.chk input:checked + .box{background:var(--blue-l);border-color:var(--blue-l)}
+.chk .box svg{opacity:0;color:#fff;transition:.15s}
+.chk input:checked + .box svg{opacity:1}
+.link{font-size:12px;color:var(--blue-l);text-decoration:none;background:none;border:0;
+  font:inherit;font-size:12px;cursor:pointer;padding:2px 0}
+.link:active{opacity:.65}
+
+.err{display:none;align-items:flex-start;gap:6px;margin-top:12px;padding:9px 11px;border-radius:10px;
+  background:#FCEEEC;border:1px solid #F3CFCA;color:#A93226;font-size:11.8px;line-height:1.55}
+.err.show{display:flex}
+.err svg{flex:none;margin-top:1.5px}
+
+.btn{width:100%;height:49px;margin-top:14px;border:0;border-radius:13px;cursor:pointer;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:.04em;color:#fff;
+  background:var(--blue-l);
+  transition:transform .1s, opacity .16s;position:relative;overflow:hidden}
+.btn:active{transform:translateY(1px);filter:brightness(.94)}
+.btn[disabled]{opacity:.72;cursor:default}
+.btn .spin{display:none;width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+.btn.loading .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.hint{margin-top:14px;display:flex;align-items:flex-start;gap:7px;padding:10px 11px;border-radius:11px;
+  background:#F1F6FD;border:.5px solid #DDE9F9;font-size:11.4px;color:#3E5875;line-height:1.62}
+.hint svg{flex:none;margin-top:1px;color:#5B87BE}
+.hint b{font-weight:600;color:#1B4C86}
+.hint .fill{color:var(--blue-l);text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+  background:none;border:0;font:inherit;font-size:inherit;padding:0}
+
+.card .foot{margin-top:13px;padding-top:12px;border-top:1px solid #EEF3FA;font-size:10.8px;
+  color:var(--ink4);line-height:1.7;text-align:center}
+.card .foot b{color:var(--ink3);font-weight:500}
+
+/* 页脚 */
+.pfoot{margin-top:auto;padding:16px 0 20px;text-align:center;font-size:10.6px;
+  color:rgba(255,255,255,.52);line-height:1.9}
+.pfoot .dot{opacity:.4;margin:0 6px}
+
+/* 成功遮罩 */
+.done{position:fixed;inset:0;z-index:20;display:none;place-items:center;
+  background:rgba(14,68,120,.92)}
+.done.show{display:grid;animation:fin .22s ease}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+.done .box{text-align:center;animation:pop .32s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:scale(.86);opacity:.4}to{transform:scale(1);opacity:1}}
+.done .tick{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.14);
+  border:1.6px solid rgba(255,255,255,.5);display:grid;place-items:center;margin:0 auto 14px}
+.done .nm{font-size:17px;font-weight:600;letter-spacing:.02em}
+.done .rl{margin-top:6px;font-size:11.6px;color:rgba(255,255,255,.7);font-family:var(--mono);letter-spacing:.04em}
+/* 兜底：自动跳转没发生时，给一个能点的出口（v2.19） */
+.done .manual{margin-top:18px;font-size:12px;color:rgba(255,255,255,.82)}
+.done .manual a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.done .manual a:active{opacity:.7}
+
+/* 弹层（忘记密码） */
+.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(6,26,54,.5)}
+.sheet.show{display:flex}
+.sheet .p{width:100%;max-width:460px;background:#fff;border-radius:18px 18px 0 0;padding:18px 18px 24px;
+  color:var(--ink);animation:up .24s ease}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 8px;font-size:15px}
+.sheet p{margin:0 0 6px;font-size:12.2px;color:var(--ink2);line-height:1.75}
+.sheet .ok{margin-top:14px;height:44px;border-radius:12px;border:0;background:#EEF4FD;color:#1B4C86;
+  font:inherit;font-weight:600;width:100%;cursor:pointer}
+
+@media (max-width:380px){
+  .brand{padding-top:32px}
+  .logo,.logo img,.logo svg{width:82px;height:82px}
+  .brand h1{font-size:21px}
+  .card{margin-top:20px;padding:18px 15px 16px}
+}
+@media (min-height:860px){
+  .brand{padding-top:52px}
+}
+</style>
+</head>
+<body data-page-node-id="ahXSgmvvsISM4SKKwSxLZZ" style="">
+
+<!-- 背景：展翼水印 + 山脊 -->
+<div class="bg" aria-hidden="true" data-page-node-id="g5up8TCc2RmYhuPwngZ1Fh">
+  <svg class="wing" viewBox="0 0 120 120" fill="none" data-page-node-id="Pbs4E4Haud950tlRR7Ryyb">
+    <path d="M30 76C44 73.5 58.5 64 68 45.5C72 37 72.5 30.5 70.5 25.5C79 30 84.5 38 85.5 47.5C86.5 58 81 69 71 75.5C59.5 83 42 84 30 76Z" fill="#fff" data-page-node-id="dk4DHEGHehVpXfMZczIKk7"></path>
+    <path d="M36 88C48 86 60 79 67.5 66C70.5 60.5 71.5 55.5 70.5 51.5C76.5 55 79.5 61 79.5 67.5C79.5 75.5 74.5 83.5 66.5 88C57 93.2 43.5 93 36 88Z" fill="#fff" opacity=".7" data-page-node-id="ULRBmIBgdw67DcLx4QEyDY"></path>
+  </svg>
+  <div class="glow" data-page-node-id="HJsAYMWZnNjQmDwRkHs3CK"></div>
+  <svg class="ridge" viewBox="0 0 460 180" preserveAspectRatio="none" data-page-node-id="5TC1qQNgEoUGzxPrq3ydac">
+    <path d="M0 118 L64 74 L108 96 L150 58 L206 104 L252 72 L306 112 L356 84 L410 118 L460 96 V180 H0Z" fill="#fff" opacity=".05" data-page-node-id="YDt7olJii56YkK6SpjJMMG"></path>
+    <path d="M0 146 L58 118 L112 138 L168 104 L226 140 L286 112 L344 142 L402 118 L460 140 V180 H0Z" fill="#fff" opacity=".04" data-page-node-id="a7s7Wo82E1JZrstFhacHRS"></path>
+  </svg>
+</div>
+
+<!-- 状态栏（取真实系统时间） -->
+<div class="sbar" data-page-node-id="FLpgkp5tld0m8VNT8x9HkS">
+  <span id="clk" data-page-node-id="hzaRuVXz05BUc9II1sU1X3">15:46</span>
+  <span class="right" data-page-node-id="HrSQnwQnw6xAGo4ieJYMb3">
+    <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff" opacity=".9" data-page-node-id="a2987Rm8yu6vPvYzoTCOqv"><rect x="0" y="7" width="2.6" height="4" rx=".8" data-page-node-id="e6tetoJhekO5DsSXjvEAit"></rect><rect x="4.2" y="5" width="2.6" height="6" rx=".8" data-page-node-id="GmFMuwnIbg0ETMsbCeElAJ"></rect><rect x="8.4" y="2.6" width="2.6" height="8.4" rx=".8" data-page-node-id="mkmtIzjiRGyviCPLHjEItG"></rect><rect x="12.6" y="0" width="2.6" height="11" rx=".8" data-page-node-id="c3aVU8l8kqCDtIMmfEFoow"></rect></svg>
+    <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9" data-page-node-id="KyDMcBhbjzHJbxCUsiceXw"><path d="M1.2 3.6a9.4 9.4 0 0 1 12.6 0" data-page-node-id="t3OuqKUYAFoM0MPBFDZcwo"></path><path d="M3.6 6.2a6 6 0 0 1 7.8 0" data-page-node-id="uA1rtse86wDceApUfnhTyO"></path><path d="M6 8.6a2.6 2.6 0 0 1 3 0" data-page-node-id="mMmYJZsGuqsxFIzj1mjyP5"></path></svg>
+    <svg width="23" height="11" viewBox="0 0 23 11" fill="none" data-page-node-id="vv0FN245IZ2V40ZChnO9uA"><rect x=".6" y=".8" width="18.6" height="9.4" rx="2.6" stroke="#fff" stroke-opacity=".55" data-page-node-id="sPeWmNZq1DiPDTYlRqR6RN"></rect><rect x="2.3" y="2.5" width="13.6" height="6" rx="1.4" fill="#fff" data-page-node-id="oiyW2jaaGeGglLxV55JJ9b"></rect><path d="M20.6 4.1v2.8c1-.3 1.5-.8 1.5-1.4s-.5-1.1-1.5-1.4Z" fill="#fff" opacity=".6" data-page-node-id="OW8bvj1H3NhlwObs1oAvVR"></path></svg>
+  </span>
+</div>
+
+<main class="page" data-page-node-id="lv8RCqoGV9pKtmM5YLdbgt">
+
+  <!-- 品牌 -->
+  <header class="brand" data-page-node-id="44QKggTLZG7CPHPuyVOYNk">
+    <div class="slogan" data-page-node-id="I6qFpU5oPdAssoyU464EDq">蓝伴同行~共赴山海</div>
+    <div class="logo" data-page-node-id="ByV9kFtVQ4WjfExHHKSPz3">
+      <img id="brandLogo" alt="蓝天救援徽标" width="92" height="92" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<svg viewBox=\'0 0 120 120\' width=\'88\' height=\'88\' data-page-node-id=" ulq47uu7a7czictq9vx5rk"="" src="assets/bsr-logo.png"><circle cx="\'60\'" cy="\'60\'" r="\'55\'" fill="\'none\'" stroke="\'#fff\'" stroke-opacity="\'.85\'" stroke-width="\'2\'" data-page-node-id="L08t8EKeqcZUVm8pXaZJmE"><path d="\'M30" 76c44="" 73.5="" 58.5="" 64="" 68="" 45.5c72="" 37="" 72.5="" 30.5="" 70.5="" 25.5c79="" 30="" 84.5="" 38="" 85.5="" 47.5c86.5="" 58="" 81="" 69="" 71="" 75.5c59.5="" 83="" 42="" 84="" 76z\'="" fill="\'#fff\'" data-page-node-id="zrKYDpwunIp3FqDwVbriQ1"></path></circle></div>
+    <h1 data-page-node-id="vuNHF6CJLjtjch9RxZZzHA">蓝天救援</h1>
+    <div class="tag" data-page-node-id="NOIeZY5GNtK5ZcVWebWHtB"><i data-page-node-id="5ZwctPyNzSG0pwZLPFHdMu"></i>救援机构 AI 工作台 · 队务端</div>
+  </header>
+
+  <!-- 登录卡 -->
+  <section class="card" data-page-node-id="kGqMnXlzTm12su4jCWjmjk">
+    <h2 data-page-node-id="b90DJIiffeIk57ooBLRwK7">队员登录</h2>
+    <div class="sub" data-page-node-id="n09EBCUh2fqedVt5H8VeiO">使用队内分配的<b style="font-weight:600" data-page-node-id="eDgG2vOtYM0smqRwPphK0W">队员号</b>进入工作台</div>
+
+    <form id="form" novalidate="" data-page-node-id="NSOQI6NL3SSDKNyqV26mxL">
+      <div class="fld" data-page-node-id="JZ5IRjYAYENjeDC2Pf3Pve">
+        <label for="no" data-page-node-id="EwxfsenBahezf4OsFSQz6w">队员号 <em data-page-node-id="MMrIJuCgWs6pdDpwW0jCd2">输 001 或 BSR-001 均可</em></label>
+        <div class="inp" id="noWrap" data-page-node-id="SPaWNEc4XbfOkGbMRXNotY">
+          <span class="ic" data-page-node-id="rCM4frs50Hl83Ul6kSsdR3">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="bgsl1UJsBVLD8ZFwAc7myd"><circle cx="12" cy="8" r="3.6" data-page-node-id="l54iEG54qVNzFWuOn7aWUs"></circle><path d="M4.8 20c.6-3.7 3.6-6 7.2-6s6.6 2.3 7.2 6" data-page-node-id="rxzf0Uqb1WZGIufJwPrLQN"></path></svg>
+          </span>
+          <input id="no" name="no" type="text" inputmode="text" autocomplete="username" placeholder="如 BSR-001" maxlength="12" data-page-node-id="d3JdBC5Er0dvtPJQFVWTaX">
+        </div>
+      </div>
+
+      <div class="fld" data-page-node-id="yLunk1jyJBk64JEUnTyuU1">
+        <label for="pw" data-page-node-id="Ug7Ztq2n5Uoh3l2bWHLmCW">密码</label>
+        <div class="inp" id="pwWrap" data-page-node-id="LUjFZCDGpbTMQJwBaVvSQO">
+          <span class="ic" data-page-node-id="j0x3e8ESbqqdbTEtXGTJgc">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="efypPsGq3xXcVVcdGCohaD"><rect x="4.4" y="10.4" width="15.2" height="9.6" rx="2.4" data-page-node-id="5Yk2zdEVYV1R6sMTMn01DL"></rect><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5" data-page-node-id="DtTHbf1HesPytfPxVBt0j0"></path></svg>
+          </span>
+          <input id="pw" name="pw" type="password" autocomplete="current-password" placeholder="请输入队内口令" data-page-node-id="aVpHaC5TD0mVHIPcJNiisf">
+          <span class="tail" data-page-node-id="JofDTErIBruoCB4mRoVbHB">
+            <button class="eye" id="eye" type="button" aria-label="显示密码" data-page-node-id="jbrbGOwoDxrQlR3Ei3INhx">
+              <svg id="eyeOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="girp62G288nhiRiKVgXkJ4"><path d="M2.4 12S6 5.6 12 5.6 21.6 12 21.6 12 18 18.4 12 18.4 2.4 12 2.4 12Z" data-page-node-id="ayqAkjRae84DcPziErYpuK"></path><circle cx="12" cy="12" r="3" data-page-node-id="wnABz0JEkVYMrYw2NDzYim"></circle></svg>
+              <svg id="eyeOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:none" data-page-node-id="F5th4pXoHij28thUFIftnl"><path d="M4 4l16 16" data-page-node-id="kqTDF9XOWKvJOLwfLPTeWT"></path><path d="M9.9 5.9A9.6 9.6 0 0 1 12 5.6c6 0 9.6 6.4 9.6 6.4a17 17 0 0 1-2.7 3.5" data-page-node-id="fu06oI4hFjXHA4FHujqFc0"></path><path d="M6.4 7.6A16.6 16.6 0 0 0 2.4 12S6 18.4 12 18.4c1.2 0 2.3-.2 3.3-.6" data-page-node-id="do6D1Q8qpVX0TzxPMg10lx"></path><path d="M9.6 10a3 3 0 0 0 4.2 4.2" data-page-node-id="PaTglc9clot4mkQN50qX1U"></path></svg>
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <div class="row2" data-page-node-id="DtkgCAHbJsJYIj82aaB1OL">
+        <label class="chk" data-page-node-id="zGOtlT0yn4XKMNyhegAKFy">
+          <input type="checkbox" id="rem" data-page-node-id="l6eP2UqZwuQchOb7OOXYlV">
+          <span class="box" data-page-node-id="WniAmHGOAaNPDLX2H6splp"><svg width="10" height="8" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="aShKqQebt9beJiplHgEBdU"><path d="M1 5.2 4.4 8.6 11 1.6" data-page-node-id="8UifVP7Y09JAwDeBAEpOCs"></path></svg></span>
+          记住队员号
+        </label>
+        <button class="link" type="button" id="forgot" data-page-node-id="HGSr00XdcCOWpw7DcupLvW">忘记密码？</button>
+      </div>
+
+      <div class="err" id="err" data-page-node-id="QbCQnrtWEYQZWBTb2KvJxx">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-page-node-id="WxjSHLcwGUnqMVYGrpXKrG"><circle cx="12" cy="12" r="9" data-page-node-id="ahcjxJ3hbTbW73edURVGJn"></circle><path d="M12 7.6v5.2M12 16.4v.02" data-page-node-id="GjoIoEhL47z8p4Jieb8ljX"></path></svg>
+        <span id="errTxt" data-page-node-id="5ZvPFf8ceP8FjR2LFXGoVJ"></span>
+      </div>
+
+      <button class="btn" id="submit" type="submit" data-page-node-id="d6FxgX64nn5m0CTqp305Yg">
+        <span class="spin" data-page-node-id="arOojSYYEz3qo67oMtJgjx"></span><span id="btnTxt" data-page-node-id="af7TlWWskJ37FAe2Bt4nF9">登 录</span>
+      </button>
+
+      <div id="demoacc" role="button" tabindex="0" title="点按填入示例账号" style="margin-top:13px;background:#F2F7FD;border:.5px solid #D5E3F2;border-radius:11px;padding:9px 12px;font-size:11px;line-height:1.7;color:#3C5069;cursor:pointer;text-align:center">
+        队员号 <b style="color:#1B6BF2;font-family:var(--mono)">BSR-001 ～ BSR-012</b> · 口令 <b style="color:#1B6BF2;font-family:var(--mono)">bsr@2026</b><br>
+        <span style="opacity:.72;font-size:10.2px">点此填入示例账号（BSR-001）</span>
+      </div>
+
+      <div class="foot" data-page-node-id="x4fyMT890Mr8QEgr95HKvu">仅限本队队员使用 · <b data-page-node-id="zJaKQTXEhb9zmde4KKujTm">不开放注册</b> · 队员号由队务管理员发放<br data-page-node-id="EBE1M746xseatnu0riFYxx">
+        <a href="admin.html" style="color:inherit;opacity:.72;text-decoration:underline" data-page-node-id="GwOSkacQYZm96EA6nnkqiI">管理后台入口（队长/队务管理员）</a></div>
+    </form>
+  </section>
+
+  <footer class="pfoot" data-page-node-id="jb10IZBFBQXdn7BNpMlw6q">
+    数据为虚构样例（is_demo），不含真实人员与机构信息<br data-page-node-id="faQr90VuknAkT19rUElT0c">
+    救援机构 AI 工作台 · 小程序端 v2.44<span class="dot" data-page-node-id="DtJcAWEWBlaUwOHSG6k56a">|</span>如需帮助请联系队务
+  </footer>
+</main>
+
+<!-- 登录成功 -->
+<div class="done" id="done" data-page-node-id="ixpKOlNk4ZlHOWy9kQABRb">
+  <div class="box" data-page-node-id="WegVXZqDCUoi5dkjYD61AC">
+    <div class="tick" data-page-node-id="4gXw8aktPhZ4SH4Z5ajbph">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="jBmdHXrPQkM0hXhzErQvJI"><path d="M3.6 12.6 9 18 20.4 6.4" data-page-node-id="x0dhG586zPyZavDI8WTq58"></path></svg>
+    </div>
+    <div class="nm" id="doneNm" data-page-node-id="h9qWOD5k2rB4Dgopinh632">已登录</div>
+    <div class="rl" id="doneRl" data-page-node-id="zPBTeTEOzAhqTdrZvu6WUh">BSR-001 · 队务</div>
+    <div class="manual" id="manualGo" style="display:none" data-page-node-id="VJOiziGVCHUEoOfL09th67">
+      <a href="index.html" id="manualLink" data-page-node-id="bFawP3nqTVNGoSNSQCQVBV">没有自动跳转？点这里进入工作台</a>
+    </div>
+  </div>
+</div>
+
+<!-- 忘记密码 -->
+<div class="sheet" id="sheet" data-page-node-id="RYTrcY84RvQSLCtFE1pAdd">
+  <div class="p" data-page-node-id="Dt6COLgAH3mxrcA1mIV0n2">
+    <h3 data-page-node-id="zHVYttrgydmG1oFTxsEgVY">找回口令</h3>
+    <p data-page-node-id="H2MWxCk5D4ubYn7ZGsBioA">队员号与队内口令由<b data-page-node-id="zVk25tWsdMmoydCS68Pudu">队务管理员</b>统一发放，系统不提供自助注册与自助改密。</p>
+    <p data-page-node-id="NbgNTCn2ga8QpjqqUaQjba">请联系队务管理员核实身份后重置；重置后首次登录请立即修改为个人口令，不要沿用统一初始口令。</p>
+    <button class="ok" id="sheetOk" type="button" data-page-node-id="ZoDC1vL7YO5YKVHXs1Pcc7">知道了</button>
+  </div>
+</div>
+
+<script>
+/* ---------- 站点分享码透传（v2.18） ----------
+   线上托管是分享链接，地址必须带 ?sharecode=xxxx，否则服务器 403。
+   登录成功后跳工作台、以及任何页内跳转都要把它带过去，否则「登录完打不开」。 */
+window.__SC = (function(){
+  var sc = '';
+  try{ sc = new URLSearchParams(location.search).get('sharecode') || ''; }catch(e){ sc = ''; }
+  if (!sc){ try{ sc = localStorage.getItem('bsr_sc') || ''; }catch(e){ sc = ''; } }
+  else { try{ localStorage.setItem('bsr_sc', sc); }catch(e){} }
+  return sc;
+})();
+window.scUrl = function(u){
+  if (!u) return u;
+  if (/[?&]sharecode=/.test(u)) return u;
+  if (!window.__SC) return u;
+  var hash = '', i = u.indexOf('#');
+  if (i >= 0){ hash = u.slice(i); u = u.slice(0, i); }
+  return u + (u.indexOf('?') < 0 ? '?' : '&') + 'sharecode=' + encodeURIComponent(window.__SC) + hash;
+};
+
+/* ---------- 登录态存储 · 四通道兜底（v2.23） ----------
+   无痕/隐私模式、部分 App 内置浏览器、系统「阻止网站存储数据」会禁用存储；
+   v2.19 的三通道在「全禁」时仍会把用户拦在登录页（真实反馈过）。
+   v2.23 增加第四通道：页内存变量，并保证「全禁也不再拦登录」——
+   会话通过跳转地址 #me=<json> 交接给工作台页（见 goWithMe），落地后进内存使用。 */
+window.__ME_RAM = null;
+window.saveMe = function(o){
+  var s = JSON.stringify(o);
+  window.__ME_RAM = s;                                   /* 第四通道：内存（仅本页生命周期） */
+  try{ localStorage.setItem('bsr_member', s); }catch(e){}
+  try{ sessionStorage.setItem('bsr_member', s); }catch(e){}
+  try{ document.cookie = 'bsr_me=' + encodeURIComponent(s) + ';path=/;max-age=43200;SameSite=Lax'; }catch(e){}
+  /* 「保存成功」必须由持久通道验证：内存跨页即失，不能算数 */
+  var probe = null;
+  try{ probe = localStorage.getItem('bsr_member'); }catch(e){}
+  if (!probe){ try{ probe = sessionStorage.getItem('bsr_member'); }catch(e){} }
+  if (!probe){
+    try{
+      var mm = document.cookie.match(/(?:^|;\s*)bsr_me=([^;]*)/);
+      if (mm && mm[1]) probe = decodeURIComponent(mm[1]);
+    }catch(e){}
+  }
+  return !!(probe && probe === s);
+};
+window.readMe = function(){
+  var s = window.__ME_RAM || null;
+  if (!s){ try{ s = localStorage.getItem('bsr_member'); }catch(e){} }
+  if (!s){ try{ s = sessionStorage.getItem('bsr_member'); }catch(e){} }
+  if (!s){
+    try{
+      var mm = document.cookie.match(/(?:^|;\s*)bsr_me=([^;]*)/);
+      if (mm && mm[1]) s = decodeURIComponent(mm[1]);
+    }catch(e){}
+  }
+  if (!s) return null;
+  try{ return JSON.parse(s); }catch(e){ return null; }
+};
+window.clearMe = function(){
+  window.__ME_RAM = null;
+  try{ localStorage.removeItem('bsr_member'); }catch(e){}
+  try{ sessionStorage.removeItem('bsr_member'); }catch(e){}
+  try{ document.cookie = 'bsr_me=;path=/;max-age=0;SameSite=Lax'; }catch(e){}
+};
+/* v2.23：全禁环境的跨页交接 —— 把会话拼进跳转地址 hash：
+   index.html?sharecode=..#me=<json>[&next=<原锚点>]，工作台落地页解析后进内存 */
+window.goWithMe = function(u, me){
+  try{
+    var anchor = '';
+    var i = u.indexOf('#');
+    if (i >= 0){ anchor = u.slice(i + 1); u = u.slice(0, i); }
+    var h = 'me=' + encodeURIComponent(JSON.stringify(me));
+    if (anchor) h += '&next=' + encodeURIComponent(anchor);
+    return u + '#' + h;
+  }catch(e){ return u; }
+};
+
+/* ---------- 后端连接（v2.26）：与 index.html 同款。配置了自定义后端时，
+   登录请求走该地址，成功后记住令牌（跨域场景靠 X-Bsr-Token 头维持会话）。 ---------- */
+window.__API_BASE = (function(){
+  var b = '';
+  try{ b = (localStorage.getItem('bsr_api') || '').trim(); }catch(e){ b = ''; }
+  if (!b){ try{ b = (sessionStorage.getItem('bsr_api') || '').trim(); }catch(e){ b = ''; } }
+  return b.replace(/\/+$/, '');
+})();
+window.API = function(p){ return window.__API_BASE + p; };
+window.bsrFetch = function(p, opts){
+  opts = opts || {};
+  if (window.__API_BASE){
+    opts.credentials = 'include';
+    opts.headers = Object.assign({}, opts.headers || {});
+    var tok = '';
+    try{ tok = localStorage.getItem('bsr_tok') || sessionStorage.getItem('bsr_tok') || ''; }catch(e){}
+    if (tok) opts.headers['X-Bsr-Token'] = tok;
+  }
+  return fetch(window.API(p), opts);
+};
+window.saveTok = function(tok){
+  try{ localStorage.setItem('bsr_tok', String(tok || '')); }catch(e){}
+  try{ sessionStorage.setItem('bsr_tok', String(tok || '')); }catch(e){}
+};
+
+/* 徽标：静态资源同样受分享码校验，裸路径会 403，所以运行时补码再加载 */
+(function(){
+  var lg = document.getElementById('brandLogo');
+  if (lg) lg.src = window.scUrl('assets/bsr-logo.png');
+})();
+
+/* ================= 队员名册（与 index.html MEMBERS 同源） ================= */
+const ROSTER = [
+  { id:'BSR-001', name:'模拟队员 01', role:'队务',  train:'知识检索' },
+  { id:'BSR-002', name:'模拟队员 02', role:'队务',  train:'表格分析' },
+  { id:'BSR-003', name:'模拟队员 03', role:'队务',  train:'任务整理' },
+  { id:'BSR-004', name:'模拟队员 04', role:'培训',  train:'知识检索' },
+  { id:'BSR-005', name:'模拟队员 05', role:'培训',  train:'表格分析' },
+  { id:'BSR-006', name:'模拟队员 06', role:'培训',  train:'任务整理' },
+  { id:'BSR-007', name:'模拟队员 07', role:'物资',  train:'知识检索' },
+  { id:'BSR-008', name:'模拟队员 08', role:'物资',  train:'表格分析' },
+  { id:'BSR-009', name:'模拟队员 09', role:'物资',  train:'任务整理' },
+  { id:'BSR-010', name:'模拟队员 10', role:'活动',  train:'知识检索' },
+  { id:'BSR-011', name:'模拟队员 11', role:'活动',  train:'表格分析' },
+  { id:'BSR-012', name:'模拟队员 12', role:'活动',  train:'任务整理' }
+];
+const DEMO_PW = 'bsr@2026';
+const KEY_ME = 'bsr_member', KEY_NO = 'bsr_last_no';
+
+/* ---------- 登录后回跳地址：只认本站锚点 ----------
+   门禁跳过来时带 ?next=%23me / %23taskD%2FK05 这类锚点；
+   非锚点（含 http://、//evil、../ 等）一律丢弃，回首页。 */
+function safeNext(){
+  let raw = '';
+  try{ raw = new URLSearchParams(location.search).get('next') || ''; }catch(e){ raw = ''; }
+  try{ raw = decodeURIComponent(raw); }catch(e){}
+  return /^#[A-Za-z]+(\/[A-Za-z0-9_-]+)?$/.test(raw) ? raw : '';
+}
+
+const $ = s => document.querySelector(s);
+const noEl = $('#no'), pwEl = $('#pw'), remEl = $('#rem');
+const errEl = $('#err'), errTxt = $('#errTxt');
+const btn = $('#submit');
+
+/* ---------- 状态栏时间 ---------- */
+(function clock(){
+  const d = new Date();
+  $('#clk').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  setTimeout(clock, 30000);
+})();
+
+/* ---------- 队员号输入（v2.29）----------
+   输入过程零干预：不在 input 里重写 value（此前逐字重写会把「B」「S」这类
+   前缀字符清掉、部分安卓输入法所有按键都报 keyCode 229 导致归一化失效，
+   表现就是「队员号打不进字」）。改为提交时归一化，见 submit()。 */
+noEl.addEventListener('input', clearErr);
+pwEl.addEventListener('input', clearErr);
+
+/* ---------- 密码可见 ---------- */
+$('#eye').addEventListener('click', () => {
+  const on = pwEl.type === 'password';
+  pwEl.type = on ? 'text' : 'password';
+  $('#eyeOpen').style.display = on ? 'none' : '';
+  $('#eyeOff').style.display  = on ? '' : 'none';
+  $('#eye').classList.toggle('on', on);
+  $('#eye').setAttribute('aria-label', on ? '隐藏密码' : '显示密码');
+  pwEl.focus();
+});
+
+/* ---------- 错误提示 ---------- */
+function showErr(msg, which){
+  errTxt.textContent = msg;
+  errEl.classList.add('show');
+  if (which === 'no') $('#noWrap').classList.add('bad');
+  if (which === 'pw') $('#pwWrap').classList.add('bad');
+}
+function clearErr(){
+  errEl.classList.remove('show');
+  $('#noWrap').classList.remove('bad');
+  $('#pwWrap').classList.remove('bad');
+}
+
+/* ---------- 登录 ---------- */
+let tries = 0;
+const KEY_LOCK = 'bsr_lock', COOL = 30000;
+
+/* 连续 3 次错口令后的冷却：时间戳落 localStorage，
+   刷新页面不会白送重试次数（正式版由服务端锁 15 分钟） */
+function lockLeft(){
+  let t = 0;
+  try{ t = +(localStorage.getItem(KEY_LOCK) || 0); }catch(e){ t = 0; }
+  return Math.max(0, t - Date.now());
+}
+function startCool(){
+  const until = Date.now() + COOL;
+  try{ localStorage.setItem(KEY_LOCK, String(until)); }catch(e){}
+  tick();
+}
+function tick(){
+  const left = lockLeft();
+  if (left <= 0){
+    btn.disabled = false;
+    btn.classList.remove('cool');
+    $('#btnTxt').textContent = '登 录';
+    return;
+  }
+  btn.disabled = true;
+  btn.classList.add('cool');
+  $('#btnTxt').textContent = '请 ' + Math.ceil(left / 1000) + ' 秒后再试';
+  setTimeout(tick, 400);
+}
+
+function submit(e){
+  if (e) e.preventDefault();
+  const left = lockLeft();
+  if (left > 0) return showErr('口令错误次数过多，请 ' + Math.ceil(left / 1000) + ' 秒后再试。', 'pw');
+  clearErr();
+  /* v2.29 提交时归一化：全角→半角、大写、只取数字（≤3 位，不足前补零）。
+     「001 / BSR001 / bsr-001 / ｂｓｒ－００１ / BSR 1」一律接受。 */
+  const _raw = noEl.value.trim().toUpperCase().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  const _digits = (_raw.match(/\d/g) || []).slice(0, 3).join('');
+  const no = _digits ? 'BSR-' + _digits.padStart(3, '0') : '';
+  const pw = pwEl.value;
+
+  if (!_raw) return showErr('请输入队员号，例如 BSR-001。', 'no');
+  if (!_digits) return showErr('队员号需含数字，例如 BSR-001 或 001。', 'no');
+
+  const who = ROSTER.filter(m => m.id === no)[0];
+  if (!who) return showErr('队员号 BSR-' + no.slice(4) + ' 不在名册内，请联系队务管理员核对。', 'no');
+
+  if (!pw) return showErr('请输入队内口令。', 'pw');
+  if (pw.length < 6) return showErr('口令至少 6 位，请检查后重试。', 'pw');
+
+  /* ---- 服务端登录优先（真实内测）；连不上服务端才回退本地演示校验 ---- */
+  btn.disabled = true;
+  btn.classList.add('loading');
+  $('#btnTxt').textContent = '正在验证…';
+
+  function success(){
+    /* v2.23：四通道存储；三种持久通道全失败时不再拦登录（v2.19 会留守报错，即
+       「当前浏览器禁止保存网站数据」问题），改由跳转地址把会话交接给工作台页，
+       代价仅是刷新后需要重新登录。 */
+    const meObj = { id: who.id, name: who.name, role: who.role, train: who.train, at: Date.now() };
+    const saved = window.saveMe(meObj);
+    try{
+      if (remEl.checked) localStorage.setItem(KEY_NO, who.id);
+      else localStorage.removeItem(KEY_NO);
+    }catch (err){ /* 隐私模式忽略，只影响下次自动填号 */ }
+
+    let go = window.scUrl('index.html') + safeNext();
+    if (!saved) go = window.goWithMe(go, meObj);
+
+    $('#doneNm').textContent = who.name + ' · 登录成功';
+    $('#doneRl').textContent = who.id + ' · ' + who.role;
+
+    $('#manualLink').setAttribute('href', go);
+
+    setTimeout(() => {
+      $('#done').classList.add('show');
+      setTimeout(() => { location.href = go; }, 720);
+    }, 480);
+
+    /* 兜底（v2.19）：2.6 秒后仍在登录页，说明自动跳转被环境拦住了
+       （部分 App 内置浏览器、企业安全策略会拦截脚本跳转），露出手动入口。 */
+    setTimeout(() => {
+      if (/login\.html/.test(location.pathname)) $('#manualGo').style.display = 'block';
+    }, 2600);
+  }
+  function back(){
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    $('#btnTxt').textContent = '登 录';
+  }
+
+  function demoCheck(){
+    if (pw !== DEMO_PW){
+      back();
+      tries++;
+      if (tries >= 3){
+        startCool();
+        return showErr('口令连续 3 次不正确，请 30 秒后再试。当前未连服务端，属演示模式。', 'pw');
+      }
+      return showErr('口令不正确，还可尝试 ' + (3 - tries) + ' 次。', 'pw');
+    }
+    success();
+  }
+  if (location.protocol === 'file:'){ return demoCheck(); }   /* file:// 直开 = 演示模式 */
+  bsrFetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: no, pw: pw })
+  }).then(r => r.json().then(j => ({ code: r.status, j: j })).catch(() => ({ code: r.status, j: null }))).then(x => {
+    if (!x.j || typeof x.j !== 'object'){ demoCheck(); return; }   /* 404/纯文本/HTML = 后端不在 → 演示回退 */
+    if (x.j.ok){
+      try{ window.saveTok(x.j.token || ''); }catch(e){}   /* v2.26：跨域场景记住令牌 */
+      return success();
+    }
+    back();
+    if (x.code === 429){
+      return showErr((x.j && x.j.msg) || '失败次数过多，账号已锁定，请 15 分钟后再试。', 'pw');
+    }
+    tries++;
+    if (tries >= 3){
+      startCool();
+      return showErr('口令连续 3 次不正确，请 30 秒后再试。服务端另有锁定规则（连错 5 次锁 15 分钟）。', 'pw');
+    }
+    showErr((x.j && x.j.msg) ? x.j.msg : '口令不正确，还可尝试 ' + (3 - tries) + ' 次。', 'pw');
+  }).catch(() => {
+    /* 服务端不在（网络失败）→ 演示模式：本地口令校验 */
+    demoCheck();
+  });
+}
+
+$('#form').addEventListener('submit', submit);
+
+/* 进页面先按冷却状态置灰按钮 */
+tick();
+
+/* ---------- 记住的队员号 ---------- */
+(function prefill(){
+  try{
+    const last = localStorage.getItem(KEY_NO);
+    if (last){ noEl.value = last; remEl.checked = true; pwEl.focus(); }
+  }catch (e){}
+})();
+
+/* ---------- 忘记密码 ---------- */
+$('#forgot').addEventListener('click', () => $('#sheet').classList.add('show'));
+/* v2.38：演示账号信息条——点按一键填入（正式版删除此块即可） */
+(function(){
+  const acc = document.getElementById('demoacc');
+  if (!acc) return;
+  const fill = () => {
+    const no = document.getElementById('no'), pw = document.getElementById('pw');
+    if (no) no.value = 'BSR-001';
+    if (pw) pw.value = 'bsr@2026';
+    if (no) no.dispatchEvent(new Event('input', { bubbles: true }));
+    if (pw) pw.dispatchEvent(new Event('input', { bubbles: true }));
+    if (no) no.focus();
+  };
+  acc.addEventListener('click', fill);
+  acc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fill(); } });
+})();
+$('#sheetOk').addEventListener('click', () => $('#sheet').classList.remove('show'));
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').classList.remove('show'); });
+</script>
+
+
+
+</body></html>

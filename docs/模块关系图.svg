@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="900" height="620" fill="#F7F9FB"/>
+  <text x="450" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#143B53">梅花村 6·6 人道救援 AI 工作台 · 模块关系图（v5）</text>
+
+  <!-- 视图层 -->
+  <rect x="30" y="56" width="840" height="150" rx="10" fill="#FFFFFF" stroke="#D6DEE6"/>
+  <text x="46" y="80" font-size="14" font-weight="700" fill="#143B53">视图层 · 28 个视图（go(k) 路由 + viewHtml 分发）</text>
+  <g font-size="12" fill="#fff" text-anchor="middle">
+    <rect x="52" y="94" width="128" height="34" rx="7" fill="#143B53"/><text x="116" y="115">Tab 总览 home</text>
+    <rect x="192" y="94" width="128" height="34" rx="7" fill="#143B53"/><text x="256" y="115">Tab 任务 task</text>
+    <rect x="332" y="94" width="128" height="34" rx="7" fill="#143B53"/><text x="396" y="115">Tab 台账 mat</text>
+    <rect x="472" y="94" width="128" height="34" rx="7" fill="#143B53"/><text x="536" y="115">Tab 知识 kb</text>
+    <rect x="612" y="94" width="128" height="34" rx="7" fill="#143B53"/><text x="676" y="115">Tab 日报 daily</text>
+  </g>
+  <g font-size="11" fill="#40525E">
+    <text x="52" y="152">详情页×6：taskD / matD / kbD / stdD / projD / memD（必须带参 push(k, param)）</text>
+    <text x="52" y="172">二级页×12：proj · ai · weekly · import · settings · me · dict · rules · sphereM · review · batch · team/roster/share/demo/handover</text>
+    <text x="52" y="192" fill="#8A97A3">右侧常驻 9 个验收区进度条（AREAS，对应九项必做功能区）</text>
+  </g>
+
+  <!-- 路由层 -->
+  <rect x="230" y="226" width="440" height="46" rx="9" fill="#E8722C"/>
+  <text x="450" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">路由与渲染：S.stack 页面栈 · push / back · render()</text>
+  <text x="450" y="264" text-anchor="middle" font-size="11" fill="#FDEDE2">页面跳转全部经 go(k)；详情数据经栈参数传递，不直连数据源</text>
+
+  <!-- 数据层 -->
+  <rect x="30" y="292" width="840" height="296" rx="10" fill="#FFFFFF" stroke="#D6DEE6"/>
+  <text x="46" y="316" font-size="14" font-weight="700" fill="#143B53">数据层 · 18 个顶层常量（原型内置，转原生时迁数据库）</text>
+
+  <g font-size="12">
+    <!-- 项目 中心 -->
+    <rect x="330" y="336" width="240" height="88" rx="9" fill="#143B53"/>
+    <text x="450" y="360" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">PROJ 项目 ×3</text>
+    <text x="450" y="380" text-anchor="middle" font-size="11" fill="#C9D6DF">MH-01/02/03 · goal/s/e/st</text>
+    <text x="450" y="398" text-anchor="middle" font-size="11" fill="#C9D6DF">tasks[] kb[] res[] logs[]（关联数组）</text>
+    <text x="450" y="414" text-anchor="middle" font-size="10" fill="#9FB3C0">枢纽：其余实体都通过 pid / 关联数组挂到项目</text>
+
+    <!-- 任务 -->
+    <rect x="52" y="336" width="200" height="60" rx="9" fill="#2E6E8E"/>
+    <text x="152" y="358" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">TASK_RAW 任务 ×8</text>
+    <text x="152" y="376" text-anchor="middle" font-size="10.5" fill="#D3E2EB">pid→项目 · TASK_DUP 原始11行 · TASK_NOTE 说明</text>
+    <!-- 日志 -->
+    <rect x="52" y="416" width="200" height="60" rx="9" fill="#2E6E8E"/>
+    <text x="152" y="438" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">LOG_RAW 日志 ×6</text>
+    <text x="152" y="456" text-anchor="middle" font-size="10.5" fill="#D3E2EB">pid→项目 · tid→任务 · ev→资料/日志 · LOG_EXT</text>
+    <!-- 物资 -->
+    <rect x="646" y="336" width="200" height="60" rx="9" fill="#2E6E8E"/>
+    <text x="746" y="358" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">MAT_RAW 物资 ×10</text>
+    <text x="746" y="376" text-anchor="middle" font-size="10.5" fill="#D3E2EB">独立台账 · CHANGES 数量变更 · BATCHES 批次</text>
+    <!-- 知识 -->
+    <rect x="646" y="416" width="200" height="60" rx="9" fill="#2E6E8E"/>
+    <text x="746" y="438" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">KB_RAW 知识 6ID/7版</text>
+    <text x="746" y="456" text-anchor="middle" font-size="10.5" fill="#D3E2EB">pid→项目 · v 版本（v2 当前有效） · RES_RAW 来源</text>
+    <!-- 底部支撑 -->
+    <rect x="52" y="496" width="794" height="70" rx="9" fill="#EDF2F6" stroke="#D6DEE6"/>
+    <text x="68" y="520" font-size="12" font-weight="700" fill="#40525E">支撑数据（无外键）</text>
+    <text x="68" y="542" font-size="11" fill="#5B6B77">STD_RAW 环球计划标准×69（kbD/review 引用页码，中文版 453 页） · MEMBERS 队员×12 · AREAS 验收区×9 · CASES 用例 · IMPORTS/BATCHES/CHANGES 审计 · DAILY 日报 · RES_RAW 资料索引 RES01~04</text>
+  </g>
+
+  <!-- 箭头 -->
+  <g stroke="#D9483C" stroke-width="2" fill="none" marker-end="url(#ar)">
+    <path d="M252 366 L330 376"/>
+    <path d="M252 446 L332 414"/>
+    <path d="M646 366 L570 380"/>
+    <path d="M646 446 L568 414"/>
+  </g>
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#D9483C"/>
+    </marker>
+  </defs>
+  <g font-size="10.5" fill="#A8362C">
+    <text x="256" y="360">pid / tasks[]</text>
+    <text x="262" y="440">pid / logs[]</text>
+    <text x="576" y="360">res[] / kb[]</text>
+    <text x="578" y="440">kb[] / res[]</text>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "name": "virtual-member-sim",
+  "private": true,
+  "version": "1.0.0",
+  "description": "虚拟队员全流程巡检（无头浏览器），只读原型、不改数据",
+  "scripts": {
+    "sim": "node virtual-member-sim.js"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.64.1",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4"
+  }
+}

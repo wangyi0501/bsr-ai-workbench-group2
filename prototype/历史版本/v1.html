@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>梅花村“6·6”人道救援机构 AI 工作台 · 小程序端</title>
+<style>
+:root{
+  --brand:#1B63E8; --brand-d:#1450C4; --brand-soft:#EAF2FF;
+  --ink:#0C1B2E; --ink2:#3C5069; --ink3:#6B7E95; --ink4:#93A3B6;
+  --line:#E6ECF5; --line2:#EFF4FA; --bg:#F2F5FA;
+  --ok:#0C8F63; --ok-soft:#E8F6F0;
+  --warn:#A75B07; --warn-soft:#FDF3E7;
+  --bad:#BE2F3D; --bad-soft:#FCEDEE;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:#E7EDF5;color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding:24px 20px 40px;
+}
+[hidden]{display:none!important}
+
+/* ================= 左侧：验收索引 ================= */
+.wrap{display:flex;gap:30px;max-width:1268px;margin:0 auto;align-items:flex-start}
+.side{width:336px;flex:none;position:sticky;top:24px}
+.s-mk{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--brand);letter-spacing:.04em;font-weight:500}
+.side h1{font-size:23px;line-height:1.32;font-weight:600;margin:16px 0 0;letter-spacing:-.02em}
+.side h1 em{display:block;font-style:normal;font-family:var(--mono);font-size:11.4px;font-weight:500;
+  color:var(--ink4);letter-spacing:.02em;margin-top:7px}
+.s-lead{font-size:12.4px;color:var(--ink2);line-height:1.78;margin:12px 0 0}
+.s-lead b{color:var(--ink);font-weight:600}
+.s-prog{margin:18px 0 0;background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px 13px}
+.s-prog .t{display:flex;align-items:baseline;justify-content:space-between;font-size:11px;color:var(--ink3)}
+.s-prog .t b{font-family:var(--mono);font-size:14px;color:var(--brand);letter-spacing:-.02em}
+.s-bar{height:5px;border-radius:3px;background:#EEF3FA;overflow:hidden;margin-top:9px}
+.s-bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:3px;transition:width .35s ease}
+.s-bar.full i{background:var(--ok)}
+.s-list{margin-top:14px;display:flex;flex-direction:column;gap:1px}
+.s-item{display:grid;grid-template-columns:22px 1fr 14px;gap:9px;align-items:start;
+  padding:9px 10px;border-radius:8px;cursor:pointer;transition:background .14s;border:1px solid transparent}
+.s-item:hover{background:#fff;border-color:var(--line)}
+.s-item.on{background:#fff;border-color:#C7DAF8;box-shadow:0 2px 8px -5px rgba(27,99,232,.5)}
+.s-item .no{font-family:var(--mono);font-size:10px;color:var(--ink4);padding-top:2px}
+.s-item .nm{font-size:12.6px;font-weight:500;color:var(--ink);line-height:1.4}
+.s-item .ac{font-size:10.6px;color:var(--ink3);line-height:1.5;margin-top:2px}
+.s-item .ac b{color:var(--brand);font-weight:500}
+.s-item .st{width:13px;height:13px;border-radius:50%;border:1.4px solid #D3DEEB;margin-top:3px;
+  display:grid;place-items:center;font-size:8px;color:#fff;transition:.18s}
+.s-item.done .st{background:var(--ok);border-color:var(--ok)}
+.s-item.done .st::after{content:"✓"}
+.s-item.done .nm{color:var(--ok)}
+.s-ev{grid-column:2;font-family:var(--mono);font-size:9.6px;color:var(--ok);
+  background:var(--ok-soft);border-radius:4px;padding:1px 5px;justify-self:start;margin-top:3px;display:none}
+.s-item.done .s-ev{display:block}
+.s-foot{margin-top:16px;padding-top:14px;border-top:1px solid #D9E3F0;font-size:10.8px;color:var(--ink4);line-height:1.85}
+.s-foot b{color:var(--ink3);font-weight:500}
+.s-demo{margin-top:12px;font-size:10.6px;color:var(--ink4);display:flex;gap:6px;align-items:flex-start;line-height:1.7}
+
+/* ================= 手机外壳 ================= */
+.stage{flex:1;display:flex;justify-content:center;min-width:0}
+.phonewrap{width:390px;flex:none;transform-origin:top center}
+.phone{
+  position:relative;width:390px;height:844px;border-radius:46px;padding:11px;
+  background:linear-gradient(160deg,#1E2A3A 0%,#0B1220 60%,#050A12 100%);
+  box-shadow:0 2px 4px rgba(9,18,32,.28),0 34px 64px -28px rgba(9,18,32,.55),0 0 0 .5px rgba(255,255,255,.06) inset;
+}
+.phone::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:118px;height:4px;
+  border-radius:2px;background:rgba(255,255,255,.34)}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--bg);
+  display:flex;flex-direction:column}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:26px;
+  border-radius:14px;background:#05070B;z-index:30}
+
+/* 状态栏 + 导航 */
+.sbar{height:46px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 22px 6px;font-size:12.6px;font-weight:600;color:var(--ink);background:#fff;position:relative;z-index:20}
+.sbar .r{display:flex;align-items:center;gap:5px}
+.sbar svg{display:block}
+.nav{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;
+  border-bottom:.5px solid var(--line2);position:relative;z-index:20}
+.nav .bk{width:26px;height:26px;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer;
+  color:var(--ink);border-radius:7px}
+.nav .tt{font-size:15.5px;font-weight:600;letter-spacing:-.01em;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .cap{display:flex;align-items:center;gap:0;height:28px;border:.5px solid #DFE6F0;border-radius:14px;
+  padding:0 4px;background:#FBFCFE}
+.nav .cap i{width:34px;display:grid;place-items:center;color:#3C5069}
+.nav .cap i+ i{border-left:.5px solid #E6ECF5}
+.nav .act{width:26px;height:26px;display:grid;place-items:center;border:0;background:none;cursor:pointer;color:var(--brand)}
+
+/* 视口 */
+.vp{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative}
+.vp::-webkit-scrollbar{width:0}
+.page{padding-bottom:18px;animation:pin .22s ease-out}
+@keyframes pin{from{transform:translateX(14px)}to{transform:none}}
+
+/* tabBar */
+.tabs{flex:none;height:56px;display:flex;background:#fff;border-top:.5px solid var(--line);
+  padding-bottom:0;position:relative;z-index:20}
+.tabs button{flex:1;border:0;background:none;padding:6px 0 0;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:3px;color:#8A9AAE;font-size:10px;font-family:inherit;transition:color .14s}
+.tabs button.on{color:var(--brand)}
+.tabs button svg{display:block}
+.homebar{flex:none;height:18px;background:#fff;display:grid;place-items:center}
+.homebar i{width:112px;height:4px;border-radius:2px;background:#0C1B2E;opacity:.86}
+
+/* ================= 通用组件 ================= */
+.hero{background:linear-gradient(168deg,#12305A 0%,#0C1B2E 62%,#08131F 100%);color:#fff;padding:16px 16px 18px;
+  position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-56px;width:190px;height:190px;border-radius:50%;
+  border:1px solid rgba(120,170,240,.16)}
+.hero .hbrand{display:flex;align-items:center;gap:6px;margin:0 0 12px;position:relative;z-index:2;
+  font-size:10.4px;line-height:1.3;letter-spacing:.015em;min-width:0}
+.hero .hbrand .hb-ic{display:flex;color:#7FA6DA;flex:none}
+.hero .hbrand .hb-nm{color:#C9DCF2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .hbrand .hb-tg{flex:none;color:#9CC0EF;background:rgba(96,158,240,.14);border:.5px solid rgba(120,170,240,.34);
+  border-radius:5px;padding:1.5px 6px;font-size:9.6px;letter-spacing:.03em}
+.hero .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.hero .hh{font-size:17px;font-weight:600;letter-spacing:-.012em}
+.hero .hs{font-size:10.8px;color:#8FA6C2;margin-top:3px;line-height:1.55}
+.hero .av{height:28px;min-width:28px;padding:0 9px 0 8px;border-radius:9px;background:rgba(255,255,255,.1);
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;line-height:1;
+  font-size:11px;color:#CFE0F5;border:.5px solid rgba(255,255,255,.16);flex:none;cursor:pointer;
+  font-variant-numeric:tabular-nums;margin-top:1px}
+.hero .av:active{background:rgba(255,255,255,.18)}
+.hero .av.on{background:rgba(255,178,107,.16);border-color:rgba(255,178,107,.42);color:#FFC98F}
+
+.card{background:#fff;border-radius:12px;margin:10px 12px 0;overflow:hidden}
+.card.pad{padding:13px 14px}
+.card .ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 0}
+.card .ch h3{font-size:13px;font-weight:600;margin:0;letter-spacing:-.005em}
+.card .ch .more{font-size:10.6px;color:var(--ink4);display:flex;align-items:center;gap:2px;cursor:pointer}
+
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;padding:16px 16px 0;gap:8px}
+.sec-t h3{font-size:12.4px;font-weight:600;margin:0;color:var(--ink)}
+.sec-t span{font-size:10.4px;color:var(--ink4)}
+
+.pill{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:10px;
+  font-size:10px;font-weight:500;letter-spacing:.01em;white-space:nowrap}
+.pill i{width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-brand{background:var(--brand-soft);color:var(--brand)}
+.p-gray{background:#F1F4F9;color:var(--ink3)}
+
+.row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:.5px solid var(--line2);
+  cursor:pointer;background:#fff}
+.row:last-child{border-bottom:0}
+.row .g{flex:1;min-width:0}
+.row .t1{font-size:12.8px;font-weight:500;color:var(--ink);line-height:1.42;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.row .t2{font-size:10.6px;color:var(--ink3);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row .rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.row .chev{flex:none;color:#C6D3E2}
+.mono{font-family:var(--mono);letter-spacing:-.01em}
+.tagid{font-family:var(--mono);font-size:9.8px;color:var(--brand);background:var(--brand-soft);
+  border-radius:4px;padding:1px 5px;white-space:nowrap}
+
+.kv{display:flex;gap:10px;padding:8px 0;border-bottom:.5px solid var(--line2);font-size:12px;align-items:flex-start}
+.kv:last-child{border-bottom:0}
+.kv .k{width:74px;flex:none;color:var(--ink3);font-size:11.4px}
+.kv .v{flex:1;min-width:0;color:var(--ink);line-height:1.55;word-break:break-word}
+.kv .v .en{font-family:var(--mono);font-size:9.4px;color:var(--ink4);margin-left:4px}
+
+.seg{display:flex;gap:6px;padding:10px 12px 2px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;height:26px;padding:0 11px;border-radius:13px;border:.5px solid var(--line);
+  background:#fff;font-size:11px;color:var(--ink2);cursor:pointer;font-family:inherit;transition:.14s}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
+.seg button.on.brand{background:var(--brand);border-color:var(--brand)}
+
+.search{display:flex;align-items:center;gap:7px;margin:10px 12px 0;height:36px;padding:0 11px;
+  background:#fff;border:.5px solid var(--line);border-radius:11px}
+.search input{flex:1;border:0;outline:none;font-size:12.6px;font-family:inherit;background:none;color:var(--ink);min-width:0}
+.search input::placeholder{color:#A9B6C6}
+.search .x{width:16px;height:16px;border-radius:50%;background:#E9EEF6;color:#6B7E95;border:0;
+  display:grid;place-items:center;font-size:10px;cursor:pointer;flex:none}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:11px;
+  border:0;font-size:13.4px;font-weight:500;font-family:inherit;cursor:pointer;transition:.14s;width:100%}
+.btn.pri{background:var(--brand);color:#fff}
+.btn.pri:active{background:var(--brand-d)}
+.btn.ghost{background:#F2F5FA;color:var(--ink2)}
+.btn.line{background:#fff;border:.5px solid var(--line);color:var(--ink2)}
+.btn:disabled{background:#E4EAF2;color:#9AA9BA;cursor:default}
+.btn.sm{height:32px;font-size:12px;border-radius:9px;width:auto;padding:0 13px}
+
+.btns{display:flex;gap:8px;padding:12px 12px 0}
+.btns .btn{flex:1}
+
+.empty{text-align:center;padding:30px 20px;color:var(--ink4);font-size:12px;line-height:1.8}
+.empty .ic{width:40px;height:40px;border-radius:12px;background:#EEF3FA;display:grid;place-items:center;
+  margin:0 auto 10px;color:#A9B8C9}
+
+.note{margin:10px 12px 0;padding:10px 12px;border-radius:10px;font-size:11.2px;line-height:1.7;
+  background:var(--brand-soft);color:#1B4FA8;display:flex;gap:7px;align-items:flex-start}
+.note.warn{background:var(--warn-soft);color:#8A4A05}
+.note.bad{background:var(--bad-soft);color:#9B2531}
+.note.ok{background:var(--ok-soft);color:#0A7451}
+.note b{font-weight:600}
+.note .ni{flex:none;margin-top:1px}
+
+.block{background:#fff;border-radius:12px;margin:10px 12px 0;padding:13px 14px}
+.block h4{font-size:12.2px;font-weight:600;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.block p{font-size:11.8px;color:var(--ink2);line-height:1.75;margin:0}
+.block p+p{margin-top:6px}
+.hl{background:#FFF3C4;border-radius:3px;padding:0 2px;color:#6B4C00;font-weight:500}
+
+.hr{height:.5px;background:var(--line2);margin:12px 0}
+.mini{font-size:10.6px;color:var(--ink4);line-height:1.7}
+
+/* 底部操作条 */
+.dock{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);
+  border-top:.5px solid var(--line);padding:10px 12px 12px;display:flex;gap:8px;z-index:15}
+.dock .btn{flex:1}
+
+/* toast */
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,10px);max-width:320px;
+  background:rgba(12,27,46,.94);color:#fff;font-size:11.6px;line-height:1.6;padding:9px 14px;border-radius:10px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 12px 28px -12px rgba(0,0,0,.6);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* sheet */
+.mask{position:absolute;inset:0;background:rgba(8,17,30,.42);opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.32,.72,0,1);z-index:55;max-height:88%;
+  display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;flex:none;
+  border-bottom:.5px solid var(--line2)}
+.sheet .sh b{font-size:14px;font-weight:600}
+.sheet .sh span{font-size:12px;color:var(--brand);cursor:pointer}
+.sheet .sb{overflow-y:auto;padding:12px 16px 16px;font-size:12.4px;color:var(--ink2);line-height:1.75}
+.sheet .sb::-webkit-scrollbar{width:0}
+
+/* 输入 */
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:11px;color:var(--ink3);margin-bottom:5px}
+.fld label em{font-style:normal;color:var(--ink4);font-family:var(--mono);font-size:9.4px;margin-left:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:.5px solid var(--line);border-radius:9px;background:#FBFCFE;
+  padding:9px 10px;font-size:12.6px;font-family:inherit;color:var(--ink);outline:none;transition:.14s}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--brand);background:#fff}
+.fld textarea{resize:vertical;min-height:64px;line-height:1.7}
+.fld .hint{font-size:10px;color:var(--ink4);margin-top:4px;line-height:1.6}
+.fld.err input,.fld.err textarea{border-color:var(--bad)}
+
+/* 验收仪：底部飘条 */
+.chip-ok{position:absolute;left:50%;transform:translateX(-50%);bottom:100px;z-index:58;
+  background:#0C1B2E;color:#fff;border-radius:13px;padding:7px 13px;font-size:11px;display:none;
+  align-items:center;gap:6px;box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}
+.chip-ok.on{display:flex}
+.chip-ok i{width:6px;height:6px;border-radius:50%;background:#35D08A;flex:none}
+
+/* 周报 */
+.wk{border-left:2px solid var(--line);margin-left:4px;padding-left:12px}
+.wk h5{font-size:12px;font-weight:600;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.wk h5 .d{width:7px;height:7px;border-radius:50%;margin-left:-16.5px;border:2px solid #fff;background:var(--brand)}
+.wk ul{margin:0 0 14px;padding-left:0;list-style:none}
+.wk li{font-size:11.8px;color:var(--ink2);line-height:1.72;padding-left:0;margin-bottom:5px;
+  display:flex;gap:6px;align-items:flex-start}
+.wk li .src{flex:none;font-family:var(--mono);font-size:9.2px;color:var(--ink4);padding-top:2px}
+
+/* 校验 */
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:11.4px;line-height:1.65;padding:6px 0;
+  border-bottom:.5px solid var(--line2)}
+.chk:last-child{border-bottom:0}
+.chk .ic{width:14px;height:14px;border-radius:4px;flex:none;display:grid;place-items:center;font-size:9px;
+  color:#fff;margin-top:2px}
+.chk.pass .ic{background:var(--ok)}
+.chk.fail .ic{background:var(--bad)}
+.chk.warn .ic{background:var(--warn)}
+.chk .ct{flex:1;min-width:0}
+.chk .ct b{font-weight:600;color:var(--ink)}
+.chk .ct .q{display:block;font-size:10.4px;color:var(--ink4);margin-top:2px;word-break:break-word}
+
+/* 表格 */
+.tb{width:100%;border-collapse:collapse;font-size:11px}
+.tb th{text-align:left;font-size:9.6px;color:var(--ink3);font-weight:500;padding:6px 5px;
+  border-bottom:.5px solid var(--line);background:#F8FAFD;white-space:nowrap}
+.tb td{padding:6px 5px;border-bottom:.5px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.tb tr:last-child td{border-bottom:0}
+.tb .dup{background:#FFF7E6}
+.tb .miss{background:#FDF0F1}
+.scrollx{overflow-x:auto;margin:0 -14px;padding:0 14px}
+.scrollx::-webkit-scrollbar{height:0}
+
+
+/* ================= 总览 KPI / 九宫格 / 统计条 ================= */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:15px;position:relative;z-index:2}
+.kpis>div{text-align:center;border-left:1px solid rgba(255,255,255,.11)}
+.kpis>div:first-child{border-left:0}
+.kpis .v{font-family:var(--mono);font-size:19px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.kpis .k{font-size:9.6px;color:#8FA6C2;margin-top:5px}
+
+.grid9{display:grid;grid-template-columns:repeat(3,1fr)}
+.g9{display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 12px;
+  border-bottom:.5px solid var(--line2);cursor:pointer;position:relative}
+.g9:nth-child(3n+1),.g9:nth-child(3n+2){border-right:.5px solid var(--line2)}
+.g9:nth-last-child(-n+3){border-bottom:0}
+.g9 .ic{width:38px;height:38px;border-radius:12px;background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center}
+.g9:active .ic{background:#D8E6FF}
+.g9 .nm{font-size:10.4px;color:var(--ink2);text-align:center;line-height:1.3}
+.g9 .dot{position:absolute;top:9px;right:11px;width:5px;height:5px;border-radius:50%;
+  background:var(--ok);display:none}
+.g9.done .dot{display:block}
+
+.stat3{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;margin:10px 12px 0;
+  border-radius:12px;padding:12px 0;text-align:center}
+.stat3>div{border-left:.5px solid var(--line2)}
+.stat3>div:first-child{border-left:0}
+.stat3 b{display:block;font-family:var(--mono);font-size:17px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.stat3 span{display:block;font-size:9.6px;color:var(--ink3);margin-top:5px}
+
+.pbar{height:4px;border-radius:2px;background:#EEF3FA;overflow:hidden;margin-top:7px}
+.pbar i{display:block;height:100%;background:var(--brand);border-radius:2px}
+.pbar.lg{height:6px;border-radius:3px;background:#E9EFF8}
+.pbar.lg i{background:linear-gradient(90deg,#1B63E8,#3C86F5)}
+.pchip{display:inline-flex;align-items:center;gap:4px;font-size:10.2px;color:#6B7E95;
+  background:#F5F8FC;border-radius:6px;padding:2.5px 7px;white-space:nowrap;line-height:1.2}
+.pchip b{color:#16263B;font-weight:600;font-variant-numeric:tabular-nums}
+.fchks{display:flex;flex-wrap:wrap;gap:5px}
+.fchk{display:inline-flex;align-items:center;gap:4px;font-size:10px;line-height:1.2;padding:3px 7px;
+  border-radius:5px;background:#F1F7F3;color:#0C8F63;white-space:nowrap}
+.fchk b{font-weight:600;color:#0C8F63}
+.fchk.w{background:#FDF3E7;color:#A75B07}
+.fchk.w b{color:#A75B07}
+
+/* ================= 步骤条 / 三宫格 ================= */
+.steps{display:flex;padding:12px 12px 0}
+.stp{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+.stp i{width:20px;height:20px;border-radius:50%;background:#E7EDF6;color:#8A9AAE;font-size:9.6px;
+  font-style:normal;display:grid;place-items:center;font-weight:600;position:relative;z-index:2}
+.stp span{font-size:9.2px;color:var(--ink4);text-align:center;line-height:1.25}
+.stp.done i{background:var(--ok);color:#fff}
+.stp.done span{color:var(--ok)}
+.stp.cur i{background:var(--brand);color:#fff;box-shadow:0 0 0 3px rgba(27,99,232,.14)}
+.stp.cur span{color:var(--brand);font-weight:500}
+.stp+.stp::before{content:"";position:absolute;left:-50%;top:10px;width:100%;height:1px;background:#E7EDF6}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:11px;
+  border:.5px solid var(--line);background:#fff;color:var(--ink2);font-size:10.6px;font-family:inherit;
+  cursor:pointer}
+.qk svg{color:var(--brand)}
+
+@media (max-width:1120px){.side{display:none}.wrap{justify-content:center}}
+@media (max-width:520px){
+  body{padding:0}
+  .wrap{padding:0}
+  .phone{width:100vw;height:100vh;border-radius:0;padding:0;box-shadow:none;background:var(--bg)}
+  .phone::after{display:none}
+  .screen{border-radius:0}
+  .island{display:none}
+  .sbar{padding-top:6px;height:38px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="s-mk">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B63E8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="9.6" r="2.4"/></svg>
+      梅花村“6·6”人道救援机构
+    </div>
+    <h1>AI 工作台<em>MINI PROGRAM · v2.0</em></h1>
+    <p class="s-lead">
+      九个功能区全部落到小程序里，<b>每一项都配一条能当场做给人看的验收动作</b>。左边点条目直接跳到对应页面，做完动作这里会亮绿并记下证据编号。
+    </p>
+    <div class="s-prog">
+      <div class="t"><span>验收动作完成</span><b id="pgTxt">0 / 9</b></div>
+      <div class="s-bar" id="pgBar"><i></i></div>
+    </div>
+    <div class="s-list" id="sideList"></div>
+    <div class="s-foot">
+      <b>日期口径</b>　输入均按 Asia/Shanghai；首页「今天」取系统当日，模拟日期单独标注、不覆盖今天。<br>
+      <b>周报范围</b>　固定 2026-10-26 至 2026-10-30（含首尾）。
+    </div>
+    <div class="s-demo">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#93A3B6" stroke-width="2" stroke-linecap="round" style="margin-top:3px;flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16v.01"/></svg>
+      数据来自比赛分发包，全部为虚构样例（is_demo），不含真实人员与机构信息。
+    </div>
+  </aside>
+
+  <div class="stage">
+    <div class="phonewrap" id="pw">
+      <div class="phone">
+        <div class="screen" id="screen">
+          <div class="island"></div>
+          <div class="sbar" id="sbar"></div>
+          <div class="nav" id="nav"></div>
+          <div class="vp" id="vp"></div>
+          <div class="tabs" id="tabs"></div>
+          <div class="homebar"><i></i></div>
+
+          <div class="chip-ok" id="chipOk"></div>
+          <div class="toast" id="toast"></div>
+          <div class="mask" id="mask"></div>
+          <div class="sheet" id="sheet"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   图标
+   ============================================================ */
+const IC = {
+  home:'<path d="M3.6 10.4 12 3.8l8.4 6.6V20a1 1 0 0 1-1 1h-4.9v-6H9.5v6H4.6a1 1 0 0 1-1-1z"/>',
+  task:'<path d="M9 5.5h9M9 12h9M9 18.5h9"/><path d="M4 5.5l1.1 1.1L7.4 4.3M4 12l1.1 1.1L7.4 10.8M4 18.5l1.1 1.1L7.4 17.3"/>',
+  box:'<path d="M3.8 7.6 12 3.4l8.2 4.2v8.8L12 20.6 3.8 16.4z"/><path d="M3.8 7.6 12 11.8l8.2-4.2M12 11.8v8.8"/>',
+  book:'<path d="M4 4.8h5.6a2.4 2.4 0 0 1 2.4 2.4v12a1.9 1.9 0 0 0-1.9-1.9H4z"/><path d="M20 4.8h-5.6a2.4 2.4 0 0 0-2.4 2.4v12a1.9 1.9 0 0 1 1.9-1.9H20z"/>',
+  pen:'<path d="M4 20h4.2l9.6-9.6a2.1 2.1 0 0 0 0-3l-1.2-1.2a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="M13.4 6.4 17.6 10.6"/>',
+  back:'<path d="M14.6 5.4 8 12l6.6 6.6"/>',
+  chev:'<path d="M9.6 5.4 16.2 12 9.6 18.6"/>',
+  plus:'<path d="M12 5.2v13.6M5.2 12h13.6"/>',
+  search:'<circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.2 15.2 20 20"/>',
+  check:'<path d="M4.8 12.6 9.4 17.2 19.2 7.4"/>',
+  alert:'<path d="M12 4.2 21 19.4H3z"/><path d="M12 10v3.6M12 16.4v.01"/>',
+  info:'<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.8v.01"/>',
+  clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 1.9"/>',
+  folder:'<path d="M3.6 7.2A1.6 1.6 0 0 1 5.2 5.6h4l1.8 2.2h8.2a1.6 1.6 0 0 1 1.6 1.6v8.4a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6z"/>',
+  spark:'<path d="M12 3.4l1.9 5.1 5.1 1.9-5.1 1.9L12 17.4l-1.9-5.1L5 10.4l5.1-1.9z"/><path d="M18.4 16.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  upload:'<path d="M12 16.4V4.8M7.6 9.2 12 4.8l4.4 4.4"/><path d="M4.6 15.6v2.8a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-2.8"/>',
+  gear:'<circle cx="12" cy="12" r="3.1"/><path d="M19.2 14.4a1.5 1.5 0 0 0 .3 1.7l.1.1a1.8 1.8 0 1 1-2.6 2.6l-.1-.1a1.5 1.5 0 0 0-2.5 1.1v.2a1.8 1.8 0 1 1-3.6 0v-.1a1.5 1.5 0 0 0-2.6-1.1l-.1.1a1.8 1.8 0 1 1-2.6-2.6l.1-.1a1.5 1.5 0 0 0-1.1-2.5h-.2a1.8 1.8 0 1 1 0-3.6h.1a1.5 1.5 0 0 0 1.1-2.6l-.1-.1a1.8 1.8 0 1 1 2.6-2.6l.1.1a1.5 1.5 0 0 0 2.5-1.1v-.2a1.8 1.8 0 1 1 3.6 0v.1a1.5 1.5 0 0 0 2.6 1.1l.1-.1a1.8 1.8 0 1 1 2.6 2.6l-.1.1a1.5 1.5 0 0 0 1.1 2.5h.2a1.8 1.8 0 1 1 0 3.6h-.1a1.5 1.5 0 0 0-1.4.9z"/>',
+  copy:'<rect x="8.6" y="8.6" width="11.2" height="11.2" rx="2"/><path d="M15.4 8.6V6.2a2 2 0 0 0-2-2H6.2a2 2 0 0 0-2 2v7.2a2 2 0 0 0 2 2h2.4"/>',
+  send:'<path d="M20.4 3.6 10.8 13.2M20.4 3.6l-6.2 16.8-3.4-7.4-7.4-3.4z"/>',
+  file:'<path d="M13.4 3.8H7a1.8 1.8 0 0 0-1.8 1.8v12.8A1.8 1.8 0 0 0 7 20.2h10a1.8 1.8 0 0 0 1.8-1.8V8.6z"/><path d="M13.4 3.8v4.8h5.4"/>',
+  db:'<ellipse cx="12" cy="6" rx="7.4" ry="2.8"/><path d="M4.6 6v12c0 1.5 3.3 2.8 7.4 2.8s7.4-1.3 7.4-2.8V6"/><path d="M4.6 12c0 1.5 3.3 2.8 7.4 2.8s7.4-1.3 7.4-2.8"/>',
+  shield:'<path d="M12 3.4 5 6.2v5.4c0 4.2 2.9 7.9 7 9.2 4.1-1.3 7-5 7-9.2V6.2z"/><path d="M9.2 12.2 11.4 14.4 15 10.8"/>',
+  link:'<path d="M10.4 13.6a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.6 1.6"/><path d="M13.6 10.4a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.6-1.6"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  dots:'<circle cx="5.4" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.6" cy="12" r="1.5"/>',
+  cal:'<rect x="3.8" y="5.6" width="16.4" height="14.6" rx="2.4"/><path d="M3.8 10h16.4M8.4 3.6v3.6M15.6 3.6v3.6"/>',
+  target:'<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
+  download:'<path d="M12 4.8v11.6M7.6 12 12 16.4 16.4 12"/><path d="M4.6 15.6v2.8a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-2.8"/>',
+  cal:'<rect x="3.8" y="5.4" width="16.4" height="14.4" rx="2"/><path d="M3.8 10h16.4M8.2 3.6v3.4M15.8 3.6v3.4"/>',
+  user:'<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/>'
+};
+function svg(d, n){
+  n = n || 16;
+  return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+}
+
+/* ============================================================
+   数据：全部来自比赛分发包，均为虚构样例
+   ============================================================ */
+const PROJ = [
+  { id:'P01', nm:'队员能力提升培训', goal:'完成一次队务 AI 应用培训',
+    s:'2026-10-26', e:'2026-11-06', st:'进行中',
+    tasks:['K01','K02','K03','K04','K05'], kb:['KB01','KB03','KB06'], res:['RES01','RES02'], logs:['LOG01','LOG03','LOG04','LOG06'] },
+  { id:'P02', nm:'装备物资盘点交接', goal:'形成可追溯的物资与资料交接记录',
+    s:'2026-10-26', e:'2026-11-13', st:'进行中',
+    tasks:['K06','K07','K08'], kb:['KB02','KB05'], res:['RES03','RES04'], logs:['LOG02','LOG05'] }
+];
+
+const TASK_RAW = [
+  { id:'K01', pid:'P01', nm:'确定课程主题', who:'模拟队员甲', due:'2026-10-27', pri:'高', st:'已完成', upd:'2026-10-27T17:00' },
+  { id:'K02', pid:'P01', nm:'整理参训需求', who:'模拟队员乙', due:'2026-10-30', pri:'高', st:'进行中', upd:'2026-10-29T18:00' },
+  { id:'K03', pid:'P01', nm:'收集课前案例', who:'模拟队员丙', due:'2026-10-30', pri:'中', st:'进行中', upd:'2026-10-29T15:00' },
+  { id:'K04', pid:'P01', nm:'草拟课前通知', who:'模拟队员甲', due:'2026-10-29', pri:'中', st:'已完成', upd:'2026-10-29T17:00' },
+  { id:'K05', pid:'P01', nm:'确认教室设备', who:'', due:'', pri:'高', st:'待确认', upd:'2026-10-29T16:00' },
+  { id:'K06', pid:'P02', nm:'整理物资档案', who:'模拟队员丁', due:'2026-10-28', pri:'中', st:'已完成', upd:'2026-10-28T17:00' },
+  { id:'K07', pid:'P02', nm:'核对物资借还记录', who:'模拟队员乙', due:'2026-11-02', pri:'中', st:'进行中', upd:'2026-10-30T10:00' },
+  { id:'K08', pid:'P02', nm:'拟定盘点交接表', who:'模拟队员丙', due:'2026-11-03', pri:'低', st:'待开始', upd:'2026-10-30T11:00' }
+];
+/* 任务表原始 9 行：K02 有两条，取 updated_at 最新（10-29 18:00，进行中 / 截止 10-30） */
+const TASK_DUP = [{ id:'K02', rows:2, dropped:{ st:'待开始', due:'2026-10-29', upd:'2026-10-27T10:00' } }];
+
+const MAT_RAW = [
+  { id:'M01', nm:'头灯', cat:'训练装备', qty:8, unit:'个', st:'已登记完好', loc:'A01', who:'模拟队员甲', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M02', nm:'头盔', cat:'训练装备', qty:8, unit:'顶', st:'已登记完好', loc:'A01', who:'模拟队员甲', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M03', nm:'对讲机', cat:'通信器材', qty:6, unit:'台', st:'已登记完好', loc:'B01', who:'模拟队员乙', date:'2026-10-30', upd:'2026-10-30T11:00' },
+  { id:'M04', nm:'急救包', cat:'教学物资', qty:4, unit:'套', st:'待检', loc:'C01', who:'模拟队员丙', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M05', nm:'反光背心', cat:'活动物资', qty:12, unit:'件', st:'已登记完好', loc:'A02', who:'模拟队员甲', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M06', nm:'充电器', cat:'通信器材', qty:3, unit:'个', st:'已登记完好', loc:'B01', who:'模拟队员乙', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M07', nm:'绳包', cat:'训练装备', qty:2, unit:'套', st:'待检', loc:'A03', who:'', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M08', nm:'折叠桌', cat:'活动物资', qty:2, unit:'张', st:'已登记完好', loc:'D01', who:'模拟队员丁', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M09', nm:'指示牌', cat:'活动物资', qty:4, unit:'个', st:'已登记完好', loc:'D01', who:'模拟队员丁', date:'2026-10-29', upd:'2026-10-29T10:00' },
+  { id:'M10', nm:'笔记本电脑', cat:'教学设备', qty:3, unit:'台', st:'已登记完好', loc:'E01', who:'模拟队员乙', date:'2026-10-29', upd:'2026-10-29T10:00' }
+];
+/* 物资原始 11 行：M03 两条，10-30 11:00 的 6 台为最新 */
+const M03_PREV = { qty:5, upd:'2026-10-29T10:00', date:'2026-10-29' };
+
+const LOG_RAW = [
+  { id:'LOG01', date:'2026-10-27', pid:'P01', tid:'K01', txt:'已确定三类课程主题', ev:'RES01', st:'已完成' },
+  { id:'LOG02', date:'2026-10-28', pid:'P02', tid:'K06', txt:'完成物资档案目录，尚未完成实物核对', ev:'RES03', st:'已完成' },
+  { id:'LOG03', date:'2026-10-29', pid:'P01', tid:'K02', txt:'已收集部分需求，仍待补充', ev:'RES01', st:'进行中' },
+  { id:'LOG04', date:'2026-10-29', pid:'P01', tid:'K04', txt:'已形成通知草稿，尚未发送', ev:'RES02', st:'已完成' },
+  { id:'LOG05', date:'2026-10-30', pid:'P02', tid:'K07', txt:'校对进行中，部分借还信息待补', ev:'RES04', st:'进行中' },
+  { id:'LOG06', date:'2026-10-30', pid:'P01', tid:'K05', txt:'教室设备负责人和日期尚未确认', ev:'RES02', st:'待确认' }
+];
+
+const KB_RAW = [
+  { id:'KB01', v:'v1', nm:'培训筹备检查', cat:'培训管理', st:'当前有效', date:'2026-10-28', pid:'P01',
+    file:'KB01_v1_培训筹备检查.md',
+    body:'培训前明确对象、目标、电脑与账号准备、练习材料和验收方式。记录实际签到与完成情况。未发生的满意度不能写成实测结果。' },
+  { id:'KB02', v:'v1', nm:'物资借还登记', cat:'物资管理', st:'历史', date:'2026-10-28', pid:'P02',
+    file:'KB02_v1_物资借还登记.md',
+    body:'旧版模拟规则：借还记录填写物资ID、借用人和日期。本版本仅保留历史，默认使用当前有效版本。' },
+  { id:'KB02', v:'v2', nm:'物资借还登记', cat:'物资管理', st:'当前有效', date:'2026-10-30', pid:'P02',
+    file:'KB02_v2_物资借还登记.md',
+    body:'本赛模拟规则：先登记，再交接。每笔写物资ID、借用人代号、数量、单位、关联活动、借出日期、计划归还日期、实际归还日期和归还状态；缺失项标待确认。归还数量与完好情况分开记录，待检不能自动标为可用。' },
+  { id:'KB03', v:'v1', nm:'队员信息整理', cat:'队务管理', st:'当前有效', date:'2026-10-28', pid:'P01',
+    file:'KB03_v1_队员信息整理.md',
+    body:'演示使用虚构队员代号，不使用真实电话和身份信息。按队员ID关联培训记录，缺失资格信息标待确认，不因参与培训就推断有专业资质。' },
+  { id:'KB04', v:'v1', nm:'周报事实核对', cat:'复盘与报告', st:'当前有效', date:'2026-10-28', pid:'',
+    file:'KB04_v1_周报事实核对.md',
+    body:'周报分已完成、进行中、待确认和下一步建议。每个事实附日志或任务来源。草稿拟好不等于通知发送，档案目录完成不等于实物盘点完成。' },
+  { id:'KB05', v:'v1', nm:'活动资料归档', cat:'资料归档', st:'当前有效', date:'2026-10-28', pid:'P02',
+    file:'KB05_v1_活动资料归档.md',
+    body:'按活动ID关联通知草稿、签到、照片说明、任务、物资记录和复盘。保留文件版本、生成日期与负责人，未获确认的信息不自动写入正式结论。' },
+  { id:'KB06', v:'v1', nm:'AI任务交接规则', cat:'AI使用', st:'当前有效', date:'2026-10-28', pid:'',
+    file:'KB06_v1_AI任务交接规则.md',
+    body:'只选择本次所需材料，生成唯一任务包ID；保留知识版本和事实来源。WorkBuddy实际处理后导回校验，人工确认后采纳。资料不足标待补充，界面不可展示虚假处理进度。' }
+];
+
+const RES_RAW = [
+  { id:'RES01', pid:'P01', nm:'需求说明', body:'需求：资料整理、表格分析、方案制作。尚未完成全部参训需求收集。', src:'原创模拟' },
+  { id:'RES02', pid:'P01', nm:'筹备会议笔记', body:'通知草稿已拟，尚未发送。教室、设备负责人及检查日期均待确认。', src:'原创模拟' },
+  { id:'RES03', pid:'P02', nm:'新人资料目录', body:'已盘点：物资目录、借还表、盘点记录。目录完成不等于全部内容校对完成。', src:'原创模拟' },
+  { id:'RES04', pid:'P02', nm:'物资记录校对说明', body:'校对进行中，两笔借还记录待补。没有已发布或校对完成的依据。', src:'原创模拟' }
+];
+
+/* 日报：模拟周 10-26 ~ 10-30 + 系统当日那份草稿 */
+const DAILY_RAW = [
+  { id:'D1026', date:'2026-10-26', st:'已发送', sent:'2026-10-26T18:40',
+    items:['项目启动与筹备会议，明确 P01 / P02 两条线'], gain:['形成筹备会议笔记'], ev:['RES02'],
+    prob:['教室、设备负责人及检查日期均未确认'], next:['补齐负责人与日期'], src:['K05'] },
+  { id:'D1027', date:'2026-10-27', st:'已发送', sent:'2026-10-27T18:10',
+    items:['培训课程主题讨论'], gain:['确定三类课程主题'], ev:['RES01'],
+    prob:['参训需求尚未全部收集'], next:['继续收集需求'], src:['LOG01','K01'] },
+  { id:'D1028', date:'2026-10-28', st:'已发送', sent:'2026-10-28T18:20',
+    items:['物资档案整理'], gain:['完成物资档案目录'], ev:['RES03'],
+    prob:['目录完成不等于实物核对完成'], next:['开始实物核对'], src:['LOG02','K06'] },
+  { id:'D1029', date:'2026-10-29', st:'已发送', sent:'2026-10-29T18:30',
+    items:['课前通知起草'], gain:['通知草稿已形成'], ev:['RES02'],
+    prob:['草稿完成，尚未发送'], next:['确认发送时间与对象'], src:['LOG04','K04'] },
+  { id:'D1030', date:'2026-10-30', st:'已发送', sent:'2026-10-30T18:15',
+    items:['物资借还记录校对'], gain:['校对推进中'], ev:['RES04'],
+    prob:['两笔借还记录待补'], next:['补齐借还并出盘点交接表'], src:['LOG05','K07'] },
+  { id:'D1101', date:'', st:'草稿', sent:'',
+    items:['整理参训需求（进行中）','收集课前案例（进行中）'],
+    gain:['完成一次队务 AI 应用培训筹备推进'],
+    ev:['RES01'],
+    prob:['确认教室设备：负责人与日期仍未知'],
+    next:['补齐教室设备负责人','形成本周盘点交接表'],
+    src:['K02','K03','K05'] }
+];
+
+/* 九个功能区：验收动作与证据 */
+const AREAS = [
+  { n:1, k:'home',     nm:'工作总览',        ac:'改一条任务，总览同步',                 ev:'操作与记录 ID' },
+  { n:2, k:'task',     nm:'任务中心',        ac:'新建并修改任务，保持唯一 ID',           ev:'前后对照' },
+  { n:3, k:'proj',     nm:'项目管理',        ac:'打开 P02 找到物资交接内容',            ev:'项目详情' },
+  { n:4, k:'kb',       nm:'知识库',          ac:'搜「先登记」，找出 KB02 有效版本与正文', ev:'检索结果与原文件' },
+  { n:5, k:'mat',      nm:'物资台账',        ac:'更新 M03；待检物资单列',               ev:'数据及变更记录' },
+  { n:6, k:'daily',    nm:'工作日志 / 日报',  ac:'区分草稿完成与已发送',                 ev:'日志与源任务' },
+  { n:7, k:'ai',       nm:'AI 整理与周报',    ac:'用选中条目回答借还问题并成周报',        ev:'包 ID、引用 ID 与版本' },
+  { n:8, k:'import',   nm:'数据导入',        ac:'重复导入不增行，缺失不猜补',            ev:'批次报告' },
+  { n:9, k:'settings', nm:'设置与备份',      ac:'停止重开，再在副本恢复',               ev:'数据与资料可找回' }
+];
+
+/* 导入批次（真实分发包文件结构） */
+const IMPORTS = [
+  { f:'01_物资台账_含更新.csv', rows:11, unit:'物资', idf:'material_id',
+    cols:[['material_id','✓'],['名称','✓'],['类别','✓'],['数量','✓'],['单位','✓'],['状态','✓'],['库位','✓'],['责任人','⚠ 1 空'],['盘点日期','✓'],['updated_at','✓']],
+    dup:[['M03','对讲机','5 台 / 10-29','6 台 / 10-30','按 updated_at 取 10-30 的 6 台']],
+    miss:[['M07','责任人']],   // 原表仅 M07 责任人一列为空，其余不补造
+    add:10, upd:1, skip:0, newId:'M03' },
+  { f:'02_任务_含重复与缺失.csv', rows:9, unit:'任务', idf:'task_id',
+    cols:[['task_id','✓'],['project_id','✓'],['标题','✓'],['负责人','⚠ 1 空'],['截止日期','⚠ 1 空'],['优先级','✓'],['状态','✓'],['updated_at','✓']],
+    dup:[['K02','整理参训需求','待开始 / 10-29','进行中 / 10-30','按 updated_at 取 10-29 18:00']],
+    miss:[['K05','负责人'],['K05','截止日期']],
+    add:8, upd:1, skip:0, newId:'K02' },
+  { f:'04_资料索引.csv', rows:4, unit:'资料', idf:'resource_id',
+    cols:[['resource_id','✓'],['project_id','✓'],['标题','✓'],['正文','✓'],['来源','✓']],
+    dup:[], miss:[],
+    add:4, upd:0, skip:0, newId:'' }
+];
+
+
+/* ============================================================
+   工具
+   ============================================================ */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+  });
+}
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function md(d){ return d ? d.slice(5).replace('-', '/') : ''; }
+function md2(d){ return d ? d.slice(5) : ''; }
+const WD = ['周日','周一','周二','周三','周四','周五','周六'];
+const ST_PILL = {
+  '已完成':'p-ok','已登记完好':'p-ok','当前有效':'p-ok','已发送':'p-ok','通过':'p-ok',
+  '进行中':'p-brand','当前':'p-brand',
+  '待开始':'p-gray','历史':'p-gray','未发送':'p-gray',
+  '待确认':'p-warn','待检':'p-warn','草稿':'p-warn',
+  '缺货':'p-bad','冲突':'p-bad'
+};
+function pill(st, txt){
+  return '<span class="pill ' + (ST_PILL[st] || 'p-gray') + '"><i></i>' + esc(txt || st) + '</span>';
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function weekdayOf(ds){
+  const a = ds.split('-');
+  return WD[new Date(+a[0], +a[1] - 1, +a[2]).getDay()];
+}
+function hmNow(){
+  const d = new Date();
+  return pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function recId(pre){
+  S.rec = (S.rec || 0) + 1;
+  return pre + '-' + todayStr().replace(/-/g, '') + '-' + pad(S.rec);
+}
+function priTag(p){
+  const c = p === '高' ? 'p-bad' : p === '中' ? 'p-brand' : 'p-gray';
+  return '<span class="pill ' + c + '">' + p + '</span>';
+}
+
+/* ============================================================
+   工作总览
+   ============================================================ */
+function vHome(){
+  const today = todayStr();
+  const open = TASKS.filter(t => t.st === '进行中' || t.st === '待确认');
+  const waitN = TASKS.filter(t => t.st === '待确认').length;
+  const doneN = TASKS.filter(t => t.st === '已完成').length;
+  const dailyN = DAILY.filter(d => d.date).length;
+
+  const banner = S.sim
+    ? '<div class="note warn" style="margin:10px 12px 0">' +
+      '<span class="ni">' + svg(IC.cal, 13) + '</span>' +
+      '<div><b>模拟日期 ' + S.sim + '（' + weekdayOf(S.sim) + '）</b><br>' +
+      '仅用于周报与历史样例。首页「今天」仍为系统当日 ' + today + '，不被覆盖。</div></div>'
+    : '';
+
+  const rows = open.map(t => {
+    const unknown = !t.who || !t.due;
+    return '<div class="row" data-taskd="' + t.id + '">' +
+      '<span class="tagid">' + t.id + '</span>' +
+      '<div class="g"><div class="t1">' + esc(t.nm) + '</div>' +
+        '<div class="t2">' +
+          (t.who ? esc(t.who) : '<span style="color:#A75B07">负责人未知</span>') +
+          ' · ' + (t.due ? md(t.due) + ' 截止' : '<span style="color:#A75B07">日期未知</span>') +
+        '</div></div>' +
+      '<div class="rt">' + pill(t.st) + '</div>' +
+    '</div>';
+  }).join('');
+
+  const projCard = PROJ.map(pp => {
+    const ts = TASKS.filter(t => t.pid === pp.id);
+    const dn = ts.filter(t => t.st === '已完成').length;
+    const pct = Math.round(dn / ts.length * 100);
+    return '<div class="row" data-projd="' + pp.id + '">' +
+      '<span class="tagid">' + pp.id + '</span>' +
+      '<div class="g"><div class="t1">' + esc(pp.nm) + '</div>' +
+        '<div class="t2">' + md(pp.s) + ' – ' + md(pp.e) + ' · ' + ts.length + ' 个任务</div>' +
+        '<div class="pbar"><i style="width:' + pct + '%"></i></div>' +
+      '</div>' +
+      '<div class="rt"><span class="mono" style="font-size:11.4px;color:#0C1B2E">' + dn + '/' + ts.length + '</span></div>' +
+    '</div>';
+  }).join('');
+
+  const g9 = AREAS.map(a => {
+    const ic = { home:IC.home, task:IC.task, proj:IC.folder, kb:IC.book, mat:IC.box,
+                 daily:IC.pen, ai:IC.spark, import:IC.upload, settings:IC.gear }[a.k];
+    return '<div class="g9' + (S.pass[a.n] ? ' done' : '') + '" data-areag="' + a.k + '">' +
+      '<span class="dot"></span>' +
+      '<span class="ic">' + svg(ic, 19) + '</span>' +
+      '<span class="nm">' + a.nm + '</span>' +
+    '</div>';
+  }).join('');
+
+  return '<div class="page">' +
+    '<div class="hero">' +
+      '<div class="hbrand">' +
+        '<span class="hb-ic">' + svg(IC.shield, 12) + '</span>' +
+        '<span class="hb-nm">梅花村“6·6”人道救援机构</span>' +
+        '<span class="hb-tg">AI 工作台</span>' +
+      '</div>' +
+      '<div class="hd">' +
+        '<div>' +
+          '<div class="hh">今天 · ' + (+today.slice(5, 7)) + ' 月 ' + (+today.slice(8, 10)) + ' 日</div>' +
+          '<div class="hs">' + today + ' ' + weekdayOf(today) + ' · Asia/Shanghai</div>' +
+        '</div>' +
+        '<button class="av' + (S.sim ? ' on' : '') + '" data-sim="1" title="模拟日期只用于周报与历史样例，不覆盖今天">' +
+          (S.sim ? svg(IC.cal, 12) + '<span>' + md2(S.sim) + '</span>' : svg(IC.cal, 12) + '<span>模拟日期</span>') +
+        '</button>' +
+      '</div>' +
+      '<div class="kpis">' +
+        '<div><div class="v">' + open.length + '</div><div class="k">待推进</div></div>' +
+        '<div><div class="v" style="color:#FFB26B">' + waitN + '</div><div class="k">待确认</div></div>' +
+        '<div><div class="v">' + doneN + '</div><div class="k">已完成</div></div>' +
+        '<div><div class="v">' + dailyN + '</div><div class="k">本周日报</div></div>' +
+      '</div>' +
+    '</div>' + banner +
+
+    '<div class="sec-t"><h3>今日任务</h3><span>' + open.length + ' 条 · 进行中与待确认</span></div>' +
+    '<div class="card">' + rows + '</div>' +
+
+    '<div class="sec-t"><h3>待确认</h3><span>空值保持未知，不猜补</span></div>' +
+    '<div class="card">' +
+      '<div class="row" data-taskd="K05">' +
+        '<span class="pill p-warn"><i></i>任务</span>' +
+        '<div class="g"><div class="t1">确认教室设备</div>' +
+        '<div class="t2">负责人、截止日期均为空 · 原始输入保留</div></div>' +
+        '<span class="chev">' + svg(IC.chev, 14) + '</span></div>' +
+      '<div class="row" data-matd="M07">' +
+        '<span class="pill p-warn"><i></i>物资</span>' +
+        '<div class="g"><div class="t1">绳包 · 责任人未知</div>' +
+        '<div class="t2">状态待检，不计入可借库存</div></div>' +
+        '<span class="chev">' + svg(IC.chev, 14) + '</span></div>' +
+      '<div class="row" data-go="ai">' +
+        '<span class="pill p-warn"><i></i>知识</span>' +
+        '<div class="g"><div class="t1">两笔借还记录待补</div>' +
+        '<div class="t2">RES04 校对说明：没有已校对完成的依据</div></div>' +
+        '<span class="chev">' + svg(IC.chev, 14) + '</span></div>' +
+    '</div>' +
+
+    '<div class="sec-t"><h3>近期项目</h3><span>2 个进行中</span></div>' +
+    '<div class="card">' + projCard + '</div>' +
+
+    '<div class="sec-t"><h3>九个功能区</h3><span>每格都对应一条验收动作</span></div>' +
+    '<div class="card"><div class="grid9">' + g9 + '</div></div>' +
+
+    '<div class="note" style="margin-top:12px">' +
+      '<span class="ni">' + svg(IC.info, 13) + '</span>' +
+      '<div>日期输入统一按 <b>Asia/Shanghai</b>；周报选材固定 <b>2026-10-26 至 2026-10-30</b>（含首尾）。</div>' +
+    '</div>' +
+    '<div style="height:8px"></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   任务中心
+   ============================================================ */
+function vTask(){
+  let list = TASKS.slice();
+  if (S.tf === '待确认') list = list.filter(t => t.st === '待确认');
+  else if (S.tf === '进行中') list = list.filter(t => t.st === '进行中');
+  else if (S.tf === '已完成') list = list.filter(t => t.st === '已完成');
+  else if (S.tf === 'P01' || S.tf === 'P02') list = list.filter(t => t.pid === S.tf);
+  if (S.tq) list = list.filter(t => (t.nm + t.id + t.who).indexOf(S.tq) >= 0);
+
+  const rows = list.length ? list.map(t => {
+    const ov = t.due && t.due < '2026-10-30' && t.st !== '已完成';
+    return '<div class="row" data-taskd="' + t.id + '">' +
+      '<span class="tagid">' + t.id + '</span>' +
+      '<div class="g"><div class="t1">' + esc(t.nm) + '</div>' +
+        '<div class="t2">' + t.pid + ' · ' +
+          (t.who ? esc(t.who) : '<span style="color:#A75B07">负责人未知</span>') + ' · ' +
+          (t.due ? (ov ? '<span style="color:#BE2F3D">' + md(t.due) + '</span>' : md(t.due)) : '<span style="color:#A75B07">日期未知</span>') +
+        '</div></div>' +
+      '<div class="rt">' + pill(t.st) + priTag(t.pri) + '</div>' +
+    '</div>';
+  }).join('') : '<div class="empty"><div class="ic">' + svg(IC.search, 18) + '</div>没有符合条件的任务<br>清空搜索或换一个筛选试试</div>';
+
+  return '<div class="page">' +
+    '<div class="stat3">' +
+      '<div><b>' + TASKS.length + '</b><span>任务</span></div>' +
+      '<div><b>' + TASKS.filter(t => t.st === '进行中').length + '</b><span>进行中</span></div>' +
+      '<div><b style="color:#A75B07">' + TASKS.filter(t => t.st === '待确认').length + '</b><span>待确认</span></div>' +
+      '<div><b style="color:#0C8F63">' + TASKS.filter(t => t.st === '已完成').length + '</b><span>已完成</span></div>' +
+    '</div>' +
+    '<div class="search">' + svg(IC.search, 14) +
+      '<input id="tq" placeholder="搜任务名 / 编号 / 负责人" value="' + esc(S.tq) + '">' +
+      (S.tq ? '<button class="x" data-clear="tq">✕</button>' : '') +
+    '</div>' +
+    '<div class="seg">' +
+      ['全部','待确认','进行中','已完成','P01','P02'].map(f =>
+        '<button data-tf="' + f + '" class="' + (S.tf === f ? 'on' : '') + '">' + f + '</button>').join('') +
+    '</div>' +
+    '<div class="note" style="margin-top:10px"><span class="ni">' + svg(IC.info, 13) + '</span>' +
+      '<div>源表 9 行 → <b>8 条任务</b>。K02 有两条，按 <b>updated_at</b> 取 10-29 18:00 那条（进行中 / 截止 10-30），不按行号去重。</div></div>' +
+    '<div class="card" style="margin-top:10px">' + rows + '</div>' +
+    '<div style="padding:14px 12px 4px"><button class="btn pri" data-newtask="1">' + svg(IC.plus, 15) + '新建任务</button></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   任务详情 / 编辑
+   ============================================================ */
+function vTaskD(id){
+  const t = TASKS.filter(x => x.id === id)[0];
+  if (!t) return '<div class="empty">任务不存在</div>';
+  const isNew = S.newTid === id;
+  const hist = (S.hist[id] || []);
+
+  const histHtml = hist.length ? hist.map(h =>
+    '<div class="chk"><span class="ic" style="background:#DCE6F4;color:#3C5069">·</span>' +
+    '<span class="ct"><b>' + h.f + '</b> ' + esc(h.o) + ' → ' + esc(h.n) +
+    '<span class="q">' + h.at + ' · ' + h.rec + '</span></span></div>').join('')
+    : '<div class="mini" style="padding:4px 0">还没有修改记录。改一处保存后，这里会出现前后对照。</div>';
+
+  return '<div class="page">' +
+    (isNew ? '<div class="note ok" style="margin-top:10px"><span class="ni">' + svg(IC.check, 13) + '</span>' +
+      '<div><b>新建成功</b>　编号 ' + id + ' 已分配。之后无论改几次，ID 都不会变。</div></div>' : '') +
+    '<div class="card" style="margin-top:10px">' +
+      '<div style="padding:14px 14px 4px">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">' +
+          '<span class="tagid" style="font-size:10.4px">' + t.id + '</span>' +
+          pill(t.st) + priTag(t.pri) +
+        '</div>' +
+        '<div style="font-size:16px;font-weight:600;line-height:1.4">' + esc(t.nm) + '</div>' +
+      '</div>' +
+      '<div style="padding:6px 14px 12px">' +
+        '<div class="kv"><span class="k">所属项目</span><span class="v">' + t.pid + ' · ' + esc((PROJ.filter(x => x.id === t.pid)[0] || {}).nm || '') + '</span></div>' +
+        '<div class="kv"><span class="k">负责人</span><span class="v">' + (t.who ? esc(t.who) : '<span style="color:#A75B07">未知（保持空值）</span>') + '</span></div>' +
+        '<div class="kv"><span class="k">截止日期</span><span class="v">' + (t.due ? t.due : '<span style="color:#A75B07">未知（保持空值）</span>') + '</span></div>' +
+        '<div class="kv"><span class="k">优先级</span><span class="v">' + t.pri + '</span></div>' +
+        '<div class="kv"><span class="k">updated_at</span><span class="v mono" style="font-size:11px">' + t.upd + '+08:00</span></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sec-t"><h3>修改记录</h3><span>前后对照</span></div>' +
+    '<div class="card pad">' + histHtml + '</div>' +
+    '<div style="padding:14px 12px 4px;display:flex;gap:8px">' +
+      '<button class="btn ghost" data-taskedit="' + t.id + '">编辑任务</button>' +
+      (t.st !== '已完成' ? '<button class="btn pri" data-taskdone="' + t.id + '">标记完成</button>'
+                         : '<button class="btn line" data-taskreopen>' + t.id + '">重新打开</button>') +
+    '</div>' +
+  '</div>';
+}
+
+/* ============================================================
+   物资台账
+   ============================================================ */
+function matRow(m){
+  const unk = !m.who;
+  return '<div class="row" data-matd="' + m.id + '">' +
+    '<span class="tagid">' + m.id + '</span>' +
+    '<div class="g"><div class="t1">' + esc(m.nm) + '</div>' +
+      '<div class="t2">' + m.qty + ' ' + m.unit + ' · ' + m.loc + ' · ' +
+        (unk ? '<span style="color:#A75B07">责任人未知</span>' : esc(m.who)) +
+      '</div></div>' +
+    '<div class="rt">' + pill(m.st) + '<span class="mono" style="font-size:9.4px;color:#93A3B6">' + md2(m.date) + '</span></div>' +
+  '</div>';
+}
+function vMat(){
+  let list = MATS.slice();
+  if (S.mf === '待检') list = list.filter(m => m.st === '待检');
+  else if (S.mf === '已登记完好') list = list.filter(m => m.st === '已登记完好');
+  else list = list.filter(m => m.st !== '待检');   // 全部视图里待检已单列，不重复出现
+  if (S.mq) list = list.filter(m => (m.nm + m.id + m.who + m.cat).indexOf(S.mq) >= 0);
+
+  const waitList = MATS.filter(m => m.st === '待检');
+  const waitBlock = S.mf === '全部' && !S.mq ? (
+    '<div class="sec-t"><h3>待检物资</h3><span>单列 · 不计入可借</span></div>' +
+    '<div class="card" style="border:1px solid #F3DDBE">' +
+      '<div style="padding:10px 14px 2px;font-size:11px;color:#A75B07;line-height:1.62">' +
+        '待检 = 尚未完成专业检查。<b>审核前不写「可用」</b>，也不计入可借数量；补检后由物资管理员改状态。' +
+      '</div>' +
+      waitList.map(m =>
+        '<div class="row" data-matd="' + m.id + '">' +
+        '<span class="tagid" style="background:#FDF3E7;color:#A75B07">' + m.id + '</span>' +
+        '<div class="g"><div class="t1">' + esc(m.nm) + ' · ' + m.qty + ' ' + m.unit + '</div>' +
+        '<div class="t2">' + esc(m.loc || '库位未知') + ' · ' +
+          (m.who ? esc(m.who) : '<span style="color:#A75B07">责任人未填</span>') + '</div></div>' +
+        '<div class="rt">' + pill('待检') + '</div></div>').join('') +
+    '</div>') : '';
+
+  const rows = list.length ? list.map(matRow).join('')
+    : '<div class="empty"><div class="ic">' + svg(IC.search, 18) + '</div>没有匹配的物资</div>';
+
+  return '<div class="page">' +
+    '<div class="stat3">' +
+      '<div><b>' + MATS.length + '</b><span>物资 ID</span></div>' +
+      '<div><b style="color:#A75B07">' + waitList.length + '</b><span>待检</span></div>' +
+      '<div><b style="color:#A75B07">' + MATS.filter(m => !m.who).length + '</b><span>责任人未知</span></div>' +
+      '<div><b>' + new Set(MATS.map(m => m.unit)).size + '</b><span>种单位</span></div>' +
+    '</div>' +
+    '<div class="search">' + svg(IC.search, 14) +
+      '<input id="mq" placeholder="搜物资名 / 编号 / 责任人" value="' + esc(S.mq) + '">' +
+      (S.mq ? '<button class="x" data-clear="mq">✕</button>' : '') + '</div>' +
+    '<div class="seg">' +
+      ['全部','待检','已登记完好'].map(f =>
+        '<button data-mf="' + f + '" class="' + (S.mf === f ? 'on' : '') + '">' + f + '</button>').join('') +
+    '</div>' +
+    '<div class="note" style="margin-top:10px"><span class="ni">' + svg(IC.info, 13) + '</span>' +
+      '<div>原始 11 行 → <b>10 个物资 ID</b>。M03 取 updated_at 最新的 <b>6 台</b>；单位不同<b>不合并成总库存</b>。</div></div>' +
+    waitBlock +
+    '<div class="sec-t"><h3>' + (S.mf === '全部' && !S.mq ? '可借台账' : '筛选结果') + '</h3><span>共 ' +
+      MATS.length + ' 个 ID · 当前 ' + list.length + ' 个' +
+      (S.mf === '全部' && !S.mq ? ' · 待检 ' + waitList.length + ' 个已单列' : '') + '</span></div>' +
+    '<div class="card">' + rows + '</div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+function vMatD(id){
+  const m = MATS.filter(x => x.id === id)[0];
+  if (!m) return '<div class="empty">物资不存在</div>';
+  const hist = S.mhist[id] || [];
+  const prev = id === 'M03' ? '<div class="kv"><span class="k">历史值</span><span class="v" style="color:#6B7E95">' +
+    M03_PREV.qty + ' 台 · ' + M03_PREV.upd + '（同 ID 旧记录，保留可追溯）</span></div>' : '';
+
+  const histHtml = hist.length ? hist.map(h =>
+    '<div class="chk pass"><span class="ic">✓</span><span class="ct"><b>' + h.f + '</b> ' +
+    esc(h.o) + ' → ' + esc(h.n) + '<span class="q">' + h.at + ' · ' + h.rec + '</span></span></div>').join('')
+    : '<div class="mini" style="padding:4px 0">尚未修改。点下方「更新台账」改一处，会生成变更记录与操作编号。</div>';
+
+  return '<div class="page">' +
+    '<div class="hero" style="padding:16px">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<span class="tagid" style="background:rgba(255,255,255,.12);color:#BFD6F5">' + m.id + '</span>' +
+        '<span class="pill ' + (m.st === '待检' ? 'p-warn' : 'p-ok') + '" style="background:rgba(255,255,255,.12);color:#CFE6D8"><i></i>' + m.st + '</span>' +
+      '</div>' +
+      '<div style="font-size:17px;font-weight:600;margin-top:8px">' + esc(m.nm) + '</div>' +
+      '<div style="display:flex;align-items:baseline;gap:5px;margin-top:6px">' +
+        '<span class="mono" style="font-size:26px;font-weight:600;letter-spacing:-.03em">' + m.qty + '</span>' +
+        '<span style="font-size:12px;color:#8FA6C2">' + m.unit + '</span></div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:-14px;position:relative;z-index:3">' +
+      '<div style="padding:6px 14px 12px">' +
+        '<div class="kv"><span class="k">material_id</span><span class="v mono">' + m.id + '</span></div>' +
+        '<div class="kv"><span class="k">名称</span><span class="v">' + esc(m.nm) + '</span></div>' +
+        '<div class="kv"><span class="k">类别</span><span class="v">' + m.cat + '</span></div>' +
+        '<div class="kv"><span class="k">数量 / 单位</span><span class="v">' + m.qty + ' ' + m.unit + '</span></div>' +
+        '<div class="kv"><span class="k">状态</span><span class="v">' + m.st + '</span></div>' +
+        '<div class="kv"><span class="k">库位</span><span class="v">' + m.loc + '</span></div>' +
+        '<div class="kv"><span class="k">责任人</span><span class="v">' + (m.who ? esc(m.who) : '<span style="color:#A75B07">未知（保持空值，不猜补）</span>') + '</span></div>' +
+        '<div class="kv"><span class="k">盘点日期</span><span class="v">' + m.date + '</span></div>' +
+        '<div class="kv"><span class="k">updated_at</span><span class="v mono" style="font-size:11px">' + m.upd + '+08:00</span></div>' +
+        prev +
+      '</div>' +
+    '</div>' +
+    (m.st === '待检' ? '<div class="note warn"><span class="ni">' + svg(IC.alert, 13) + '</span>' +
+      '<div><b>待检状态</b>　不计入可借数量。转「已登记完好」前须完成专业检查并记录检查人。</div></div>' : '') +
+    '<div class="sec-t"><h3>变更记录</h3><span>数据及变更记录</span></div>' +
+    '<div class="card pad">' + histHtml + '</div>' +
+    '<div style="padding:14px 12px 4px"><button class="btn pri" data-matedit="' + m.id + '">更新台账</button></div>' +
+  '</div>';
+}
+
+
+/* ============================================================
+   知识库
+   ============================================================ */
+function hlq(t, q){
+  const e = esc(t);
+  if (!q) return e;
+  return e.split(esc(q)).join('<span class="hl">' + esc(q) + '</span>');
+}
+function snippet(body, q){
+  if (!q) return esc(body.slice(0, 54)) + (body.length > 54 ? '…' : '');
+  const i = body.indexOf(q);
+  if (i < 0) return esc(body.slice(0, 54)) + '…';
+  const a = Math.max(0, i - 18), b = Math.min(body.length, i + q.length + 30);
+  return (a > 0 ? '…' : '') + hlq(body.slice(a, b), q) + (b < body.length ? '…' : '');
+}
+function kbHits(q){
+  if (!q) return [];
+  return KB_RAW.filter(k => {
+    if (!S.kbHist && k.st !== '当前有效') return false;
+    return (k.body.indexOf(q) >= 0) || (k.nm.indexOf(q) >= 0);
+  });
+}
+function vKB(){
+  const q = S.kbq.trim();
+  const hits = kbHits(q);
+
+  let bodyHtml;
+  if (q){
+    bodyHtml = hits.length ? hits.map(k =>
+      '<div class="card" data-kbd="' + k.id + '" data-kbv="' + k.v + '" style="margin-top:10px">' +
+        '<div style="padding:12px 14px">' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+            '<span class="tagid">' + k.id + '@' + k.v + '</span>' + pill(k.st) +
+            '<span class="mini" style="margin-left:auto">' + k.cat + '</span>' +
+          '</div>' +
+          '<div style="font-size:13.2px;font-weight:600;margin:7px 0 5px">' + hlq(k.nm, q) + '</div>' +
+          '<div style="font-size:11.6px;color:#3C5069;line-height:1.75">' + snippet(k.body, q) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:.5px dashed #EFF4FA">' +
+            '<span class="mini">原文</span><span class="mono" style="font-size:9.8px;color:#1B63E8">' + k.file + '</span>' +
+            '<span class="chev" style="margin-left:auto">' + svg(IC.chev, 13) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>').join('')
+      : '<div class="empty"><div class="ic">' + svg(IC.search, 18) + '</div>' +
+        '没有命中「' + esc(q) + '」<br><span style="font-size:11px">' +
+        (S.kbHist ? '当前与历史版本都查过了' : '当前只查了有效版本，可打开「含历史版本」再试') + '</span></div>';
+  } else {
+    const ids = ['KB01','KB02','KB03','KB04','KB05','KB06'];
+    const listHtml = ids.map(id => {
+      const vs = KB_RAW.filter(k => k.id === id);
+      const cur = vs.filter(k => k.st === '当前有效')[0] || vs[0];
+      return '<div class="row" data-kbd="' + cur.id + '" data-kbv="' + cur.v + '">' +
+        '<span class="tagid">' + id + '</span>' +
+        '<div class="g"><div class="t1">' + esc(cur.nm) + '</div>' +
+          '<div class="t2">' + cur.v + ' 当前有效 · ' + cur.cat +
+            (vs.length > 1 ? ' · <span style="color:#A75B07">另有 ' + (vs.length - 1) + ' 个历史版本</span>' : '') +
+          '</div></div>' +
+        '<span class="chev">' + svg(IC.chev, 14) + '</span></div>';
+    }).join('');
+
+    const resHtml = RES_RAW.map(r =>
+      '<div class="row" data-go="ai">' +
+        '<span class="tagid" style="background:#F1F4F9;color:#6B7E95">' + r.id + '</span>' +
+        '<div class="g"><div class="t1">' + esc(r.nm) + '</div>' +
+          '<div class="t2">' + r.pid + ' · 事实材料，独立编号</div></div>' +
+        '<span class="chev">' + svg(IC.chev, 14) + '</span></div>').join('');
+
+    bodyHtml = '<div class="sec-t"><h3>知识条目</h3><span>6 个逻辑条目 · 7 个版本</span></div>' +
+      '<div class="card">' + listHtml + '</div>' +
+      '<div class="sec-t"><h3>资料索引</h3><span>RES01–04 · 不与 KB 混用 ID</span></div>' +
+      '<div class="card">' + resHtml + '</div>' +
+      '<div class="note"><span class="ni">' + svg(IC.info, 13) + '</span>' +
+        '<div>默认检索<b>当前有效版本</b>，历史版本仍可查。正文检索只做 Markdown / TXT；PDF、扫描件需先转换。</div></div>' +
+      '<div style="padding:12px 12px 4px"><button class="btn line" data-kbimport="1">' +
+        svg(IC.upload, 14) + '导入文档</button></div>';
+  }
+
+  return '<div class="page">' +
+    '<div class="search" style="margin-top:10px">' + svg(IC.search, 14) +
+      '<input id="kbq" placeholder="搜正文，如：先登记" value="' + esc(S.kbq) + '">' +
+      (S.kbq ? '<button class="x" data-clear="kbq">✕</button>' : '') + '</div>' +
+    '<div class="seg" style="align-items:center">' +
+      '<button data-kbhist="1" class="' + (S.kbHist ? 'on' : '') + '">含历史版本</button>' +
+      '<button data-kbq2="先登记" class="' + (S.kbq === '先登记' ? 'on brand' : '') + '">试搜「先登记」</button>' +
+      '<button data-kbq2="借还" class="' + (S.kbq === '借还' ? 'on brand' : '') + '">试搜「借还」</button>' +
+    '</div>' +
+    (q ? '<div class="sec-t"><h3>检索结果</h3><span>' + hits.length + ' 条命中 · ' +
+      (S.kbHist ? '含历史' : '仅有效版本') + '</span></div>' : '') +
+    bodyHtml +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+function vKBD(id, v){
+  const vs = KB_RAW.filter(k => k.id === id);
+  const cur = vs.filter(k => k.v === v)[0] || vs[0];
+  const inBasket = S.basket.some(b => b.id === cur.id && b.v === cur.v);
+  const verSeg = vs.length > 1 ? '<div class="seg" style="padding-left:0;padding-right:0">' +
+    vs.map(k => '<button data-kbv2="' + k.id + '|' + k.v + '" class="' + (k.v === cur.v ? 'on' : '') + '">' +
+      k.v + ' · ' + k.st + '</button>').join('') + '</div>' : '';
+
+  return '<div class="page">' +
+    '<div class="card" style="margin-top:10px">' +
+      '<div style="padding:14px">' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span class="tagid" style="font-size:10.4px">' + cur.id + '@' + cur.v + '</span>' + pill(cur.st) +
+          '<span class="mini" style="margin-left:auto">' + cur.cat + '</span>' +
+        '</div>' +
+        '<div style="font-size:16.5px;font-weight:600;margin:9px 0 4px">' + esc(cur.nm) + '</div>' +
+        '<div class="mini">' + cur.file + '</div>' +
+      '</div>' +
+      '<div style="padding:0 14px 14px">' + verSeg + '</div>' +
+    '</div>' +
+    '<div class="block"><h4>' + svg(IC.book, 13) + '正文</h4>' +
+      '<p>' + (S.kbq ? hlq(cur.body, S.kbq) : esc(cur.body)) + '</p>' +
+      '<div class="hr"></div>' +
+      '<div class="mini">性质：比赛原创模拟管理规则，非真实机构操作规程。引用请写 <b>' + cur.id + '@' + cur.v + '</b>。</div>' +
+    '</div>' +
+    '<div class="block"><h4>' + svg(IC.link, 13) + '版本与来源</h4>' +
+      '<div class="kv"><span class="k">知识 ID</span><span class="v mono">' + cur.id + '</span></div>' +
+      '<div class="kv"><span class="k">版本</span><span class="v mono">' + cur.v + ' · ' + cur.st + '</span></div>' +
+      '<div class="kv"><span class="k">更新日期</span><span class="v">' + cur.date + '</span></div>' +
+      '<div class="kv"><span class="k">来源</span><span class="v">原创比赛模拟</span></div>' +
+      '<div class="kv"><span class="k">项目关联</span><span class="v">' + (cur.pid || '—（通用规则）') + '</span></div>' +
+      '<div class="kv"><span class="k">原文</span><span class="v mono" style="font-size:10.4px;color:#1B63E8">' + cur.file + '</span></div>' +
+    '</div>' +
+    '<div class="btns"><button class="btn ' + (inBasket ? 'line' : 'pri') + '" data-basket="' + cur.id + '|' + cur.v + '">' +
+      (inBasket ? '已在选材篮' : '加入选材篮') + '</button>' +
+      (S.basket.length ? '<button class="btn ghost" data-go="ai">去 AI 整理（' + S.basket.length + '）</button>' : '') +
+    '</div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   工作日志 / 日报
+   ============================================================ */
+function vDaily(){
+  const d0 = DAILY[DAILY.length - 1];
+  const sent = S.todayStatus === '已发送';
+  const sec = (t, arr, icon) => arr && arr.length
+    ? '<div style="margin-top:10px"><div class="mini" style="display:flex;align-items:center;gap:5px;margin-bottom:4px">' +
+      (icon || '') + t + '</div>' + arr.map(x =>
+        '<div style="font-size:12.2px;color:#0C1B2E;line-height:1.7;padding-left:10px;position:relative">' +
+        '<span style="position:absolute;left:0;top:9px;width:3px;height:3px;border-radius:50%;background:#C3D2E4"></span>' +
+        esc(x) + '</div>').join('') + '</div>' : '';
+
+  const srcChips = d0.src.map(x => '<span class="tagid" style="background:#F1F4F9;color:#6B7E95">' + x + '</span>').join(' ');
+
+  const hist = DAILY.slice(0, -1).reverse().map(d =>
+    '<div class="row" data-dailyd="' + d.id + '">' +
+      '<span class="tagid" style="background:#F1F4F9;color:#6B7E95">' + md2(d.date) + '</span>' +
+      '<div class="g"><div class="t1">' + esc(d.items[0]) + '</div>' +
+        '<div class="t2">' + (d.sent ? '发送于 ' + d.sent.slice(11) : '未发送') + ' · 来源 ' + d.src.join('/') + '</div></div>' +
+      '<div class="rt">' + pill(d.st) + '</div></div>').join('');
+
+  const logs = LOGS.map(l =>
+    '<div class="row" data-taskd="' + l.tid + '">' +
+      '<span class="tagid" style="background:#F1F4F9;color:#6B7E95">' + md2(l.date) + '</span>' +
+      '<div class="g"><div class="t1">' + esc(l.txt) + '</div>' +
+        '<div class="t2">' + l.id + ' · 源任务 ' + l.tid + ' · 证据 ' + l.ev + '</div></div>' +
+      '<div class="rt">' + pill(l.st) + '</div></div>').join('');
+
+  return '<div class="page">' +
+    '<div class="sec-t"><h3>今日日报</h3><span>' + (S.sim ? '模拟 ' + S.sim : '系统当日 ' + todayStr()) + '</span></div>' +
+    '<div class="card">' +
+      '<div style="padding:13px 14px 6px">' +
+        '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">' +
+          '<span class="mono" style="font-size:13px;font-weight:600">' + (S.sim || todayStr()) + '</span>' +
+          '<span class="pill ' + (sent ? 'p-ok' : 'p-warn') + '" style="font-size:10.4px">' +
+            '<i></i>' + (sent ? '已发送 ' + (S.sentAt || '').slice(11) : '草稿 · 未发送') + '</span>' +
+          '<span class="mini" style="margin-left:auto">来源 ' + srcChips + '</span>' +
+        '</div>' +
+        (sent ? '' : '<div class="mini" style="margin-top:6px;color:#A75B07">这是<b>草稿</b>：内容完成 ≠ 已发送。点下方「发送日报」才会变成已发送状态。</div>') +
+        sec('事项', d0.items) +
+        sec('成果', d0.gain) +
+        sec('证据', d0.ev) +
+        sec('问题', d0.prob) +
+        sec('下一步', d0.next) +
+      '</div>' +
+      '<div class="btns" style="padding-bottom:12px">' +
+        '<button class="btn ghost" data-dailyedit="1">编辑草稿</button>' +
+        (sent ? '<button class="btn line" data-dailyrevoke="1">撤回为草稿</button>'
+              : '<button class="btn pri" data-dailysend="1">' + svg(IC.send, 14) + '发送日报</button>') +
+      '</div>' +
+    '</div>' +
+    '<div class="sec-t"><h3>本周日报</h3><span>2026-10-26 至 10-30</span></div>' +
+    '<div class="card">' + hist + '</div>' +
+    '<div class="sec-t"><h3>日志流水</h3><span>6 条 · 日报的事实来源</span></div>' +
+    '<div class="card">' + logs + '</div>' +
+    '<div class="note" style="margin-top:12px"><span class="ni">' + svg(IC.info, 13) + '</span>' +
+      '<div>每条日报都挂了<b>源任务与证据</b>。草稿拟好不等于通知发送，档案目录完成不等于实物盘点完成。</div></div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   项目管理
+   ============================================================ */
+function vProj(){
+  const cards = PROJ.map(pp => {
+    const ts = TASKS.filter(t => t.pid === pp.id);
+    const dn = ts.filter(t => t.st === '已完成').length;
+    const pct = ts.length ? Math.round(dn / ts.length * 100) : 0;
+    return '<div class="card" data-projd="' + pp.id + '" style="margin-top:10px">' +
+      '<div style="padding:13px 14px">' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span class="tagid">' + pp.id + '</span>' + pill(pp.st) +
+          '<span class="mini" style="margin-left:auto">' + md(pp.s) + ' – ' + md(pp.e) + '</span>' +
+        '</div>' +
+        '<div style="font-size:15px;font-weight:600;margin:8px 0 4px">' + esc(pp.nm) + '</div>' +
+        '<div style="font-size:11.6px;color:#6B7E95;line-height:1.6">' + esc(pp.goal) + '</div>' +
+        '<div class="pbar lg" style="margin-top:12px"><i style="width:' + pct + '%"></i></div>' +
+        '<div style="display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap">' +
+          '<span class="pchip">任务 <b>' + dn + '/' + ts.length + '</b></span>' +
+          '<span class="pchip">知识 <b>' + pp.kb.length + '</b></span>' +
+          '<span class="pchip" title="P02 为全量盘点对象，P01 为训练装备类">物资 <b>' + (
+            pp.id === 'P02' ? MATS.length : MATS.filter(m => m.cat === '训练装备').length) + '</b></span>' +
+          '<span class="pchip">日志 <b>' + pp.logs.length + '</b></span>' +
+          '<span class="mini" style="margin-left:auto;font-variant-numeric:tabular-nums">' + pct + '%</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="page">' +
+    '<div class="sec-t"><h3>项目</h3><span>2 个进行中</span></div>' +
+    cards +
+    '<div class="note" style="margin-top:12px"><span class="ni">' + svg(IC.info, 13) + '</span>' +
+      '<div>点开任一项目可看到<b>关联任务 / 知识 / 物资 / 日志</b>四类挂接。P02 里能看到完整的物资交接内容。</div></div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+function vProjD(id){
+  const pp = PROJ.filter(x => x.id === id)[0];
+  if (!pp) return '<div class="empty">项目不存在</div>';
+  const ts = TASKS.filter(t => t.pid === id);
+  const dn = ts.filter(t => t.st === '已完成').length;
+
+  const taskHtml = ts.map(t =>
+    '<div class="row" data-taskd="' + t.id + '">' +
+      '<span class="tagid">' + t.id + '</span>' +
+      '<div class="g"><div class="t1">' + esc(t.nm) + '</div>' +
+        '<div class="t2">' + (t.who ? esc(t.who) : '<span style="color:#A75B07">负责人未知</span>') +
+        ' · ' + (t.due ? md(t.due) : '<span style="color:#A75B07">日期未知</span>') + '</div></div>' +
+      '<div class="rt">' + pill(t.st) + '</div></div>').join('');
+
+  const kbHtml = pp.kb.map(kid => {
+    const vs = KB_RAW.filter(k => k.id === kid);
+    const cur = vs.filter(k => k.st === '当前有效')[0] || vs[0];
+    return '<div class="row" data-kbd="' + cur.id + '" data-kbv="' + cur.v + '">' +
+      '<span class="tagid">' + cur.id + '@' + cur.v + '</span>' +
+      '<div class="g"><div class="t1">' + esc(cur.nm) + '</div>' +
+        '<div class="t2">' + cur.cat + ' · ' + cur.st + '</div></div>' +
+      '<span class="chev">' + svg(IC.chev, 14) + '</span></div>';
+  }).join('');
+
+  const resHtml = pp.res.map(rid => {
+    const r = RES_RAW.filter(x => x.id === rid)[0];
+    return '<div class="row"><span class="tagid" style="background:#F1F4F9;color:#6B7E95">' + r.id + '</span>' +
+      '<div class="g"><div class="t1">' + esc(r.nm) + '</div>' +
+      '<div class="t2">' + esc(r.body.slice(0, 26)) + '…</div></div></div>';
+  }).join('');
+
+  const logHtml = pp.logs.map(lid => {
+    const l = LOGS.filter(x => x.id === lid)[0];
+    return '<div class="row" data-dailyd="' + l.id + '">' +
+      '<span class="tagid" style="background:#F1F4F9;color:#6B7E95">' + md2(l.date) + '</span>' +
+      '<div class="g"><div class="t1">' + esc(l.txt) + '</div>' +
+        '<div class="t2">' + l.id + ' · ' + l.ev + '</div></div>' +
+      '<div class="rt">' + pill(l.st) + '</div></div>';
+  }).join('');
+
+  const handover = id === 'P02' ? (
+    '<div class="sec-t"><h3>物资交接</h3><span>P02 核心交付物</span></div>' +
+    '<div class="card" style="border:1px solid #C7DAF8">' +
+      '<div style="padding:12px 14px">' +
+        '<div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">' +
+          '<span class="tagid" style="background:#1B63E8;color:#fff">交接包</span>' +
+          '<span class="mono" style="font-size:10px;color:#6B7E95">P02-HO-01</span>' +
+          pill('进行中') +
+        '</div>' +
+        '<div class="kv"><span class="k">交接清单</span><span class="v">盘点交接表 · 待 K08 拟定</span></div>' +
+        '<div class="kv"><span class="k">借还记录</span><span class="v">按 KB02@v2 登记：物资ID / 借用人 / 数量 / 单位 / 关联活动 / 借出 / 计划归还 / 实际归还 / 归还状态</span></div>' +
+        '<div class="kv"><span class="k">待补项</span><span class="v" style="color:#A75B07">两笔借还记录待补（RES04）</span></div>' +
+        '<div class="kv"><span class="k">物资范围</span><span class="v">M01–M10 共 10 个 ID，待检 2 项单列</span></div>' +
+        '<div class="kv"><span class="k">完成判断</span><span class="v">目录完成 ≠ 实物核对完成</span></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;padding:0 14px 13px">' +
+        '<button class="btn sm line" data-go="mat">看台账</button>' +
+        '<button class="btn sm line" data-kbd="KB02" data-kbv="v2">借还规则</button>' +
+      '</div>' +
+    '</div>') : '';
+
+  return '<div class="page">' +
+    '<div class="hero" style="padding:16px">' +
+      '<div style="display:flex;align-items:center;gap:6px">' +
+        '<span class="tagid" style="background:rgba(255,255,255,.12);color:#BFD6F5">' + pp.id + '</span>' +
+        '<span class="pill p-ok" style="background:rgba(255,255,255,.12);color:#CFE6D8"><i></i>' + pp.st + '</span>' +
+      '</div>' +
+      '<div style="font-size:17.5px;font-weight:600;margin-top:9px">' + esc(pp.nm) + '</div>' +
+      '<div style="font-size:11.6px;color:#A8BED6;margin-top:5px;line-height:1.6">' + esc(pp.goal) + '</div>' +
+      '<div style="display:flex;gap:14px;margin-top:12px;font-size:10.6px;color:#8FA6C2">' +
+        '<span>' + pp.s + ' 起</span><span>' + pp.e + ' 止</span>' +
+        '<span>任务 ' + dn + '/' + ts.length + '</span></div>' +
+    '</div>' +
+    '<div class="sec-t"><h3>关联任务</h3><span>' + ts.length + ' 条</span></div>' +
+    '<div class="card">' + taskHtml + '</div>' +
+    handover +
+    '<div class="sec-t"><h3>关联知识</h3><span>带版本号</span></div>' +
+    '<div class="card">' + kbHtml + '</div>' +
+    '<div class="sec-t"><h3>关联资料</h3><span>' + pp.res.length + ' 份</span></div>' +
+    '<div class="card">' + resHtml + '</div>' +
+    '<div class="sec-t"><h3>工作日志</h3><span>' + pp.logs.length + ' 条</span></div>' +
+    '<div class="card">' + logHtml + '</div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+
+/* ============================================================
+   AI 整理与周报
+   ============================================================ */
+const CONFLICT = [
+  { re:/已发送|已发出|已经发出/, msg:'LOG04 明确「已形成通知草稿，尚未发送」，不能写成已发送', src:'LOG04' },
+  { re:/(实物)?盘点(也)?(已)?完成|实物核对(已)?完成/, msg:'RES03 明确「目录完成不等于全部内容校对完成」，不能写成盘点完成', src:'RES03' }
+];
+const DEMO_BAD = '本周 P01 完成三类课程主题确认，参训需求仍在收集中 [KB01@v1]。\n' +
+  'P02 物资档案目录已完成，实物盘点也已完成 [RES03]。\n' +
+  '课前通知已发送给全体队员。\n' +
+  '借还记录需按「先登记，再交接」逐笔登记九个字段 [KB02@v2]。\n' +
+  '两笔借还记录待补（待补充）。';
+const DEMO_GOOD = '本周 P01 确定三类课程主题，参训需求仍在收集中 [KB01@v1]。\n' +
+  'P02 完成物资档案目录，实物核对尚未开始 [RES03]。\n' +
+  '课前通知草稿已形成，尚未发送 [LOG04]。\n' +
+  '借还登记按「先登记，再交接」，逐笔写九项字段 [KB02@v2]。\n' +
+  '两笔借还记录待补（待补充）[RES04]。';
+
+function runCheck(txt){
+  const lines = txt.split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const cited = [], uncited = [], conflicts = [];
+  lines.forEach(l => {
+    const hasCite = /\[(KB\d{2}@v\d|RES\d{2}|LOG\d{2}|K\d{2})\]/.test(l);
+    if (hasCite) cited.push(l); else uncited.push(l);
+    CONFLICT.forEach(c => { if (c.re.test(l)) conflicts.push({ line:l, msg:c.msg, src:c.src }); });
+  });
+  const pend = (txt.match(/待补充/g) || []).length;
+  return { total: lines.length, cited: cited.length, uncited, conflicts, pend };
+}
+
+function vAI(){
+  const basket = S.basket;
+  const step = S.pkg ? (S.checks && !S.checks.conflicts.length && S.report ? 5 : S.checks ? 4 : 3) : (basket.length ? 2 : 1);
+
+  const stepBar = ['选材', '任务包', 'WorkBuddy', '导回校验', '人工采纳'].map((t, i) => {
+    const n = i + 1;
+    return '<div class="stp ' + (n < step ? 'done' : n === step ? 'cur' : '') + '">' +
+      '<i>' + (n < step ? '✓' : n) + '</i><span>' + t + '</span></div>';
+  }).join('');
+
+  const bskt = basket.length ? basket.map((b, i) =>
+    '<div class="row" style="padding:9px 0">' +
+      '<span class="tagid">' + b.id + '@' + b.v + '</span>' +
+      '<div class="g"><div class="t1" style="font-size:12.2px">' + esc(b.nm) + '</div></div>' +
+      '<button class="x" data-rmbasket="' + i + '" style="width:16px;height:16px;border-radius:50%;background:#E9EEF6;color:#6B7E95;border:0;font-size:9px;cursor:pointer">✕</button>' +
+    '</div>').join('')
+    : '<div class="mini" style="padding:6px 0 2px">还没选材料。到知识库里点「加入选材篮」，或直接用下面的快捷组合。</div>' +
+      '<button class="btn sm line" style="margin-top:8px" data-quickpick="1">' + svg(IC.plus, 13) + '选 KB02@v2 + RES04 + LOG05</button>';
+
+  const pkgHtml = S.pkg ? (
+    '<div class="sec-t"><h3>任务包</h3><span>' + S.pkg.id + '</span></div>' +
+    '<div class="card" style="border:1px solid #C7DAF8">' +
+      '<div style="padding:12px 14px">' +
+        '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">' +
+          '<span class="tagid" style="background:#1B63E8;color:#fff">' + S.pkg.id + '</span>' +
+          '<span class="mini">生成于 ' + S.pkg.at + '</span></div>' +
+        '<div class="mono" style="font-size:10.4px;line-height:1.8;color:#3C5069;background:#F7F9FD;border-radius:8px;padding:10px 11px;white-space:pre-wrap">' + S.pkg.text + '</div>' +
+        '<div class="mini" style="margin-top:8px">这个包是要复制到 WorkBuddy 里跑的。<b>本应用不内置模型</b>，也不显示虚假进度。</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;padding:0 14px 13px">' +
+        '<button class="btn sm line" data-copypkg="1">' + svg(IC.copy, 13) + '复制任务包</button>' +
+      '</div>' +
+    '</div>') : '';
+
+  const checkHtml = S.checks ? (
+    '<div class="sec-t"><h3>导回校验</h3><span>引用与事实逐句核</span></div>' +
+    '<div class="card">' +
+      '<div style="padding:12px 14px">' +
+        '<div class="chk ' + (S.checks.cited === S.checks.total ? 'pass' : 'warn') + '">' +
+          '<span class="ic">' + (S.checks.cited === S.checks.total ? '✓' : '!') + '</span>' +
+          '<span class="ct"><b>引用覆盖 ' + S.checks.cited + '/' + S.checks.total + ' 句</b>' +
+          '<span class="q">正文事实必须带 KB编号@版本、RES、LOG 或任务编号</span></span></div>' +
+        S.checks.uncited.map(u =>
+          '<div class="chk fail"><span class="ic">!</span><span class="ct"><b>无来源句</b>' +
+          '<span class="q">' + esc(u) + '</span></span></div>').join('') +
+        S.checks.conflicts.map(c =>
+          '<div class="chk fail"><span class="ic">!</span><span class="ct"><b>与源事实冲突（' + c.src + '）</b>' +
+          '<span class="q">' + c.msg + '</span></span></div>').join('') +
+        (S.checks.pend ? '<div class="chk warn"><span class="ic">!</span><span class="ct"><b>待补充 ' + S.checks.pend + ' 处</b>' +
+          '<span class="q">资料没写的就标待补充，不补造</span></span></div>' : '') +
+        '<div class="chk ' + (S.checks.conflicts.length ? 'fail' : 'pass') + '">' +
+          '<span class="ic">' + (S.checks.conflicts.length ? '!' : '✓') + '</span>' +
+          '<span class="ct"><b>' + (S.checks.conflicts.length ? '不可直接采纳' : '可以采纳') + '</b>' +
+          '<span class="q">' + (S.checks.conflicts.length ? '先按校验意见修正，再走人工采纳' : '事实与来源一致，等待人工确认') + '</span></span></div>' +
+      '</div>' +
+    '</div>') : '';
+
+  const btnHtml = S.pkg ? (
+    '<div style="padding:12px 12px 4px;display:flex;flex-direction:column;gap:8px">' +
+      (S.checks ? '' : '<button class="btn ghost" data-filldemo="1">演示：填入一份待校验草稿</button>') +
+      (S.checks && S.checks.conflicts.length ? '<button class="btn pri" data-fix="1">按校验意见修正</button>' : '') +
+      (S.checks && !S.checks.conflicts.length && !S.report ? '<button class="btn pri" data-accept="1">' + svg(IC.check, 14) + '人工采纳并生成周报</button>' : '') +
+      (S.report ? '<button class="btn pri" data-go="weekly">看周报（已采纳）</button>' : '') +
+      (S.report ? '<div class="mini" style="text-align:center;padding-top:2px">包 ' + S.pkg.id + ' · 引用 ' +
+        S.pkg.refs.join(' / ') + '</div>' : '') +
+    '</div>') : '';
+
+  return '<div class="page">' +
+    '<div class="steps">' + stepBar + '</div>' +
+    '<div class="card pad" style="margin-top:12px;border:1px solid #C7DAF8;background:#F7FAFF">' +
+      '<div class="mini" style="color:#1450C8;font-weight:600;letter-spacing:.02em">本次要回答的问题</div>' +
+      '<div style="font-size:13.8px;font-weight:600;margin-top:4px;line-height:1.5">借用物资需要留什么记录？</div>' +
+      '<div class="mini" style="margin-top:5px;line-height:1.6">答案只能来自下面选中的知识条目；' +
+        '资料里没写的，标<b>「待补充」</b>，不补造。</div>' +
+    '</div>' +
+    '<div class="sec-t"><h3>选材</h3><span>' + basket.length + ' 条 · 只选本次所需</span></div>' +
+    '<div class="card pad">' + bskt + '</div>' +
+    (basket.length && !S.pkg ? '<div class="btns"><button class="btn pri" data-mkpkg="1">' +
+      svg(IC.spark, 14) + '生成任务包</button></div>' : '') +
+    pkgHtml +
+    (S.pkg ? '<div class="sec-t"><h3>导回原文</h3><span>把 WorkBuddy 的输出粘回来</span></div>' +
+      '<div class="card pad">' +
+        '<textarea id="paste" style="width:100%;min-height:104px;border:.5px solid #E6ECF5;border-radius:9px;' +
+        'background:#FBFCFE;padding:9px 10px;font-size:11.6px;line-height:1.75;font-family:inherit;' +
+        'color:#0C1B2E;outline:none;resize:vertical">' + esc(S.paste) + '</textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:9px">' +
+          '<button class="btn sm ghost" data-check="1">校验</button>' +
+          '<button class="btn sm line" data-clearpaste="1">清空</button>' +
+        '</div>' +
+      '</div>' : '') +
+    checkHtml +
+    btnHtml +
+    '<div class="note" style="margin-top:12px"><span class="ni">' + svg(IC.info, 13) + '</span>' +
+      '<div>流程是<b>选条目 → 任务包 → WorkBuddy 执行 → 导回 → 人工核对</b>。本应用只做选材、打包、校验、采纳，<b>不使用固定答案冒充 AI</b>。</div></div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+function vWeekly(){
+  const sec = (t, color, items) =>
+    '<div style="margin-top:14px">' +
+      '<h5><span class="d" style="background:' + color + '"></span>' + t + '</h5>' +
+      '<ul>' + items.map(x =>
+        '<li><span class="src">' + x.src + '</span><span>' + x.t +
+        (x.note ? '<br><span style="color:#A75B07;font-size:10.6px">' + x.note + '</span>' : '') +
+        '</span></li>').join('') + '</ul></div>';
+
+  return '<div class="page">' +
+    '<div class="card" style="margin-top:10px">' +
+      '<div style="padding:14px">' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span class="tagid" style="background:#1B63E8;color:#fff">周报</span>' +
+          '<span class="mini" style="margin-left:auto">' + (S.pkg ? S.pkg.id : 'PKG-DEMO') + '</span></div>' +
+        '<div style="font-size:16px;font-weight:600;margin:9px 0 3px">队务周报 · 2026-10-26 至 10-30</div>' +
+        '<div class="mini">范围含首尾两日 · 事实均带来源 · 生成于 ' + (S.pkg ? S.pkg.at : hmNow()) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card pad" style="padding-top:4px">' +
+      '<div class="wk" style="padding-top:12px">' +
+        sec('已完成', '#0C8F63', [
+          { src:'LOG01', t:'确定三类课程主题（K01）' },
+          { src:'LOG02', t:'完成物资档案目录（K06）', note:'目录完成不等于实物核对完成' },
+          { src:'LOG04', t:'形成课前通知草稿（K04）', note:'草稿完成，尚未发送' }
+        ]) +
+        sec('进行中', '#1B63E8', [
+          { src:'LOG03', t:'参训需求收集，仍待补充（K02）' },
+          { src:'LOG05', t:'物资借还记录校对（K07）' }
+        ]) +
+        sec('待确认', '#A75B07', [
+          { src:'LOG06', t:'教室设备负责人与检查日期（K05）' },
+          { src:'RES04', t:'两笔借还记录待补' }
+        ]) +
+        sec('下一步建议', '#6B7E95', [
+          { src:'K08', t:'拟定盘点交接表，补齐借还后出 P02 交接包' },
+          { src:'KB02@v2', t:'借还逐笔登记九项字段，缺失标待确认' }
+        ]) +
+      '</div>' +
+    '</div>' +
+    '<div class="note ok" style="margin-top:12px"><span class="ni">' + svg(IC.check, 13) + '</span>' +
+      '<div><b>口径已核对</b>　草稿拟好≠通知发送；档案目录完成≠实物盘点完成。周报每句都挂了来源，可逐条回查。</div></div>' +
+    '<div style="padding:12px 12px 4px"><button class="btn line" data-go="ai">返回 AI 整理</button></div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   数据导入
+   ============================================================ */
+function vImport(){
+  const imp = S.imp;
+  const files = IMPORTS.map((f, i) => {
+    const done = S.batch && S.batch.f === f.f ? S.batch : null;
+    return '<div class="card" data-impd="' + i + '" style="margin-top:10px">' +
+      '<div style="padding:12px 14px;display:flex;gap:9px;align-items:flex-start">' +
+        '<span style="width:32px;height:32px;border-radius:9px;background:#EAF2FF;color:#1B63E8;display:grid;place-items:center;flex:none">' +
+          svg(IC.file, 16) + '</span>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:12.4px;font-weight:500;line-height:1.4">' + f.f + '</div>' +
+          '<div class="mini" style="margin-top:3px">' + f.rows + ' 行 · 主键 ' + f.idf +
+            (f.dup.length ? ' · <span style="color:#A75B07">' + f.dup.length + ' 处重复</span>' : '') +
+            (f.miss.length ? ' · <span style="color:#A75B07">' + f.miss.length + ' 处缺失</span>' : '') + '</div>' +
+        '</div>' +
+        (done ? '<span class="pill p-ok"><i></i>已导入</span>' : '<span class="chev">' + svg(IC.chev, 14) + '</span>') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  const detail = imp == null ? '' : (function(){
+    const f = IMPORTS[imp];
+    const cols = f.cols.map(c =>
+      '<td style="padding:5px;border-bottom:.5px solid #F4F7FB">' + c[0] + '</td>' +
+      '<td style="padding:5px;border-bottom:.5px solid #F4F7FB;color:' +
+      (c[1].indexOf('⚠') === 0 ? '#A75B07' : '#0C8F63') + '">' + c[1] + '</td>').join('');
+    const dup = f.dup.length ? f.dup.map(d =>
+      '<div class="chk warn"><span class="ic">!</span><span class="ct"><b>重复 ' + d[0] + '</b> ' + esc(d[1]) +
+      '<span class="q">旧：' + d[2] + '　新：' + d[3] + '<br>' + d[4] + '</span></span></div>').join('')
+      : '<div class="chk pass"><span class="ic">✓</span><span class="ct"><b>无重复</b><span class="q">主键唯一</span></span></div>';
+    const miss = f.miss.length ? f.miss.map(m =>
+      '<div class="chk warn"><span class="ic">!</span><span class="ct"><b>' + m[0] + ' · ' + m[1] + ' 为空</b>' +
+      '<span class="q">保持未知，不猜补、不用默认值填</span></span></div>').join('')
+      : '<div class="chk pass"><span class="ic">✓</span><span class="ct"><b>无缺失</b></span></div>';
+
+    const result = S.batch && S.batch.f === f.f ? (
+      '<div class="note ok" style="margin:12px 0 0"><span class="ni">' + svg(IC.check, 13) + '</span>' +
+      '<div><b>批次 ' + S.batch.id + '</b>　新增 ' + S.batch.add + ' / 更新 ' + S.batch.upd +
+      ' / 跳过 ' + S.batch.skip + '<br>' +
+      (S.batch.round > 1
+        ? '第二次导入同一批次：<b>新增 0 行</b>，重复主键全部跳过，台账条数不变。'
+        : '缺失字段保留为空，未做任何推断填充。') + '</div></div>') : '';
+
+    return '<div class="sec-t"><h3>批次预览</h3><span>' + f.f + '</span></div>' +
+      '<div class="card">' +
+        '<div style="padding:12px 14px">' +
+          '<div class="mini" style="margin-bottom:7px">字段检查</div>' +
+          '<div class="fchks">' + f.cols.map(c =>
+            '<span class="fchk' + (c[1].indexOf('⚠') === 0 ? ' w' : '') + '">' +
+            esc(c[0]) + '<b>' + esc(c[1]) + '</b></span>').join('') + '</div>' +
+          '<div class="hr"></div>' +
+          '<div class="mini" style="margin-bottom:4px">重复与冲突</div>' + dup +
+          '<div class="mini" style="margin:8px 0 4px">缺失项</div>' + miss +
+        '</div>' +
+      '</div>' +
+      result +
+      '<div style="padding:12px 12px 4px">' +
+        (S.batch && S.batch.f === f.f
+          ? '<button class="btn ghost" data-reimport="' + imp + '">再导一次（验证不增行）</button>'
+          : '<button class="btn pri" data-doimport="' + imp + '">导入此批次</button>') +
+      '</div>';
+  })();
+
+  return '<div class="page">' +
+    '<div class="note" style="margin-top:10px"><span class="ni">' + svg(IC.upload, 13) + '</span>' +
+      '<div>CSV 预览 → 字段检查 → <b>按业务主键</b>更新 → 重复 / 缺失 / 冲突提示。<b>缺失不猜补</b>，重复导入不增行。</div></div>' +
+    (imp == null ? '<div class="sec-t"><h3>待导入文件</h3><span>3 个 · 来自分发包</span></div>' : '') +
+    (imp == null ? files : detail) +
+    (imp != null ? '<div style="padding:4px 12px 4px"><button class="btn line" data-impback="1">← 返回文件列表</button></div>' : '') +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   设置与备份
+   ============================================================ */
+function vSettings(){
+  const baks = S.baks;
+  const bakHtml = baks.length ? baks.map(b =>
+    '<div class="row" style="padding:10px 0">' +
+      '<span class="tagid" style="background:#F1F4F9;color:#6B7E95">' + b.id + '</span>' +
+      '<div class="g"><div class="t1" style="font-size:12px">' + b.at + ' · ' + b.size + '</div>' +
+        '<div class="t2">' + b.scope + '</div></div>' +
+      '<button class="btn sm line" data-restore="' + b.id + '">恢复</button>' +
+    '</div>').join('')
+    : '<div class="mini" style="padding:6px 0">还没有备份。点「立即备份」生成一份副本。</div>';
+
+  return '<div class="page">' +
+    '<div class="sec-t"><h3>数据库</h3><span>本地保存 · 不外传</span></div>' +
+    '<div class="card"><div style="padding:12px 14px">' +
+      '<div class="kv"><span class="k">文件</span><span class="v mono" style="font-size:10.6px">rescuedesk.sqlite</span></div>' +
+      '<div class="kv"><span class="k">位置</span><span class="v mono" style="font-size:10px">~/Documents/梅花村66_人道救援AI工作台/rescuedesk.sqlite</span></div>' +
+      '<div class="kv"><span class="k">条数</span><span class="v">任务 ' + TASKS.length + ' · 物资 ' + MATS.length +
+        ' · 知识 ' + KB_RAW.length + ' 版本 · 日志 ' + LOGS.length + '</span></div>' +
+      '<div class="kv"><span class="k">最后保存</span><span class="v mono" style="font-size:10.6px">' + (S.savedAt || '—') + '</span></div>' +
+      '<div class="kv"><span class="k">样例隔离</span><span class="v">全部数据 is_demo = true，与真实数据分区存放</span></div>' +
+    '</div></div>' +
+
+    '<div class="sec-t"><h3>资料备份</h3><span>' + baks.length + ' 份</span></div>' +
+    '<div class="card pad">' + bakHtml +
+      '<div style="padding-top:10px"><button class="btn sm line" data-backup="1">' + svg(IC.db, 13) + '立即备份</button></div>' +
+    '</div>' +
+
+    '<div class="sec-t"><h3>隔离恢复</h3><span>先备份，再恢复</span></div>' +
+    '<div class="card pad">' +
+      '<div class="mini">恢复只影响本工作台的数据文件；知识原文与资料目录不受影响。恢复后会核对条数，不一致就停下并提示。</div>' +
+      '<div style="padding-top:10px">' +
+        (S.restored ? '<div class="note ok" style="margin:0"><span class="ni">' + svg(IC.check, 13) + '</span>' +
+          '<div><b>恢复完成</b>　任务 ' + TASKS.length + ' / 物资 ' + MATS.length + ' / 日志 ' + LOGS.length +
+          '，与备份一致。重开后数据仍在。</div></div>' : '') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="sec-t"><h3>重启验证</h3><span>停止重开，数据还在</span></div>' +
+    '<div class="card pad">' +
+      '<div class="mini">「停止重开」会把内存清空再从磁盘读回。这里用一次重新载入模拟：先记下当前条数，再重载，然后逐项比对。</div>' +
+      '<div style="display:flex;gap:8px;padding-top:10px">' +
+        '<button class="btn sm line" data-reload="1">停止并重开</button>' +
+        (S.reloaded ? '<span class="pill p-ok" style="align-self:center"><i></i>条数一致</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   我的
+   ============================================================ */
+function vMe(){
+  const done = Object.keys(S.pass).length;
+  const list = AREAS.map(a =>
+    '<div class="row" style="padding:9px 0" data-areag="' + a.k + '">' +
+      '<span class="mono" style="font-size:10px;color:#93A3B6;width:16px">' + a.n + '</span>' +
+      '<div class="g"><div class="t1" style="font-size:12.2px">' + a.nm + '</div>' +
+        '<div class="t2">' + a.ac + '</div></div>' +
+      '<span class="pill ' + (S.pass[a.n] ? 'p-ok' : 'p-gray') + '"><i></i>' + (S.pass[a.n] ? '已验' : '待验') + '</span>' +
+    '</div>').join('');
+  return '<div class="page">' +
+    '<div class="hero" style="padding:18px 16px">' +
+      '<div style="display:flex;align-items:center;gap:11px">' +
+        '<div style="width:44px;height:44px;border-radius:15px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:15px;color:#CFE0F5;border:.5px solid rgba(255,255,255,.18)">嘉</div>' +
+        '<div><div style="font-size:15px;font-weight:600">功能与界面负责人</div>' +
+        '<div style="font-size:10.8px;color:#8FA6C2;margin-top:2px">角色 3 · 现场端 v2.0</div></div>' +
+      '</div>' +
+      '<div style="margin-top:13px;font-size:11.4px;color:#A9BED6;line-height:1.55;letter-spacing:.01em">' +
+        '梅花村“6·6”人道救援机构 AI 工作台</div>' +
+      '<div style="margin-top:12px;display:flex;align-items:baseline;gap:6px">' +
+        '<span class="mono" style="font-size:22px;font-weight:600">' + done + '</span>' +
+        '<span style="font-size:11px;color:#8FA6C2">/ 9 项验收动作已完成</span></div>' +
+    '</div>' +
+    '<div class="sec-t"><h3>验收清单</h3><span>点条目直达</span></div>' +
+    '<div class="card pad">' + list + '</div>' +
+    '<div class="grid3" style="padding:12px">' +
+      '<button class="qk" data-go="import">' + svg(IC.upload, 18) + '<span>数据导入</span></button>' +
+      '<button class="qk" data-go="settings">' + svg(IC.gear, 18) + '<span>设置与备份</span></button>' +
+      '<button class="qk" data-go="ai">' + svg(IC.spark, 18) + '<span>AI 整理</span></button>' +
+    '</div>' +
+    '<div class="note" style="margin-top:4px"><span class="ni">' + svg(IC.info, 13) + '</span>' +
+      '<div>数据全部为<b>虚构样例</b>，不含真实人员与机构信息；正式使用前须替换为机构自己的名册与台账。</div></div>' +
+    '<div style="height:10px"></div>' +
+  '</div>';
+}
+
+
+/* ============================================================
+   状态
+   ============================================================ */
+let TASKS = TASK_RAW.map(t => Object.assign({}, t));
+let MATS  = MAT_RAW.map(m => Object.assign({}, m));
+let LOGS  = LOG_RAW.map(l => Object.assign({}, l));
+const DAILY = DAILY_RAW.map(d => Object.assign({}, d, { date: d.date || todayStr() }));
+
+const S = {
+  tab:'home', stack:[], sim:null, rec:0, pass:{},
+  tq:'', tf:'全部', mq:'', mf:'全部', kbq:'', kbHist:false,
+  basket:[], pkg:null, paste:'', checks:null, report:false,
+  imp:null, batch:null, baks:[], savedAt:'', restored:false, reloaded:false,
+  hist:{}, mhist:{}, newTid:null, todayStatus:'草稿', sentAt:''
+};
+const TABS = [
+  { k:'home',  nm:'总览', ic:IC.home },
+  { k:'task',  nm:'任务', ic:IC.task },
+  { k:'mat',   nm:'台账', ic:IC.box },
+  { k:'kb',    nm:'知识', ic:IC.book },
+  { k:'daily', nm:'日报', ic:IC.pen }
+];
+const TITLE = {
+  home:'工作总览', task:'任务中心', mat:'物资台账', kb:'知识库', daily:'工作日志 · 日报',
+  taskD:'任务详情', matD:'物资详情', kbD:'知识条目', proj:'项目管理', projD:'项目详情',
+  ai:'AI 整理与周报', weekly:'队务周报', import:'数据导入', settings:'设置与备份', me:'我的'
+};
+const TABMAP = { taskD:'task', matD:'mat', kbD:'kb', proj:'home', projD:'home',
+  ai:'home', weekly:'home', import:'home', settings:'home', me:'home' };
+
+function $(s){ return document.querySelector(s); }
+function money(n){ return String(n); }
+
+/* ============================================================
+   渲染
+   ============================================================ */
+function curView(){
+  return S.stack.length ? S.stack[S.stack.length - 1] : { n: S.tab };
+}
+function viewHtml(v){
+  switch (v.n){
+    case 'home':   return vHome();
+    case 'task':   return vTask();
+    case 'mat':    return vMat();
+    case 'kb':     return vKB();
+    case 'daily':  return vDaily();
+    case 'taskD':  return vTaskD(v.p);
+    case 'matD':   return vMatD(v.p);
+    case 'kbD':    return vKBD(v.p, v.v);
+    case 'proj':   return vProj();
+    case 'projD':  return vProjD(v.p);
+    case 'ai':     return vAI();
+    case 'weekly': return vWeekly();
+    case 'import': return vImport();
+    case 'settings': return vSettings();
+    case 'me':     return vMe();
+    default:       return vHome();
+  }
+}
+function navHtml(v){
+  const back = S.stack.length ? '<button class="bk" data-back="1">' + svg(IC.back, 19) + '</button>' : '';
+  const t = TITLE[v.n] || '梅花村 AI 工作台';
+  const act = v.n === 'task' ? '<button class="act" data-newtask="1">' + svg(IC.plus, 18) + '</button>'
+            : v.n === 'kb' ? '<button class="act" data-kbimport="1">' + svg(IC.upload, 17) + '</button>'
+            : '';
+  return back + '<div class="tt">' + t + '</div>' + act +
+    '<div class="cap"><i>' + svg(IC.dots, 15) + '</i><i>' + svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 8.2v4.4M12 15.6v.01"/>', 15) + '</i></div>';
+}
+function tabsHtml(){
+  const v = curView();
+  const active = TABS.some(x => x.k === v.n) ? v.n : (TABMAP[v.n] || 'home');
+  return TABS.map(t =>
+    '<button data-tab="' + t.k + '" class="' + (t.k === active ? 'on' : '') + '">' +
+      svg(t.ic, 21) + '<span>' + t.nm + '</span></button>').join('');
+}
+function render(keepScroll){
+  const v = curView();
+  $('#nav').innerHTML = navHtml(v);
+  $('#tabs').innerHTML = tabsHtml();
+  const vp = $('#vp');
+  const y = keepScroll ? vp.scrollTop : 0;
+  vp.innerHTML = viewHtml(v);
+  vp.scrollTop = y;
+  paintSide();
+  writeHash();
+}
+
+/* ============================================================
+   左侧验收索引
+   ============================================================ */
+function paintSide(){
+  const done = Object.keys(S.pass).length;
+  const el = $('#sideList');
+  if (el){
+    el.innerHTML = AREAS.map(a => {
+      const p = S.pass[a.n];
+      const v = curView();
+      const on = (v.n === a.k) || (a.k === 'proj' && (v.n === 'proj' || v.n === 'projD'));
+      return '<div class="s-item' + (p ? ' done' : '') + (on ? ' on' : '') + '" data-areag="' + a.k + '">' +
+        '<span class="no">' + pad(a.n) + '</span>' +
+        '<span class="nm">' + a.nm + '</span>' +
+        '<span class="st"></span>' +
+        '<span class="s-ev">' + (p ? p.id : '') + '</span>' +
+        '<div class="ac" style="grid-column:2">' + a.ac + '</div>' +
+      '</div>';
+    }).join('');
+  }
+  if ($('#pgTxt')) $('#pgTxt').textContent = done + ' / 9';
+  if ($('#pgBar')){
+    $('#pgBar').firstElementChild.style.width = (done / 9 * 100) + '%';
+    $('#pgBar').classList.toggle('full', done === 9);
+  }
+}
+function pass(n, id){
+  S.pass[n] = { id: id, at: hmNow() };
+  paintSide();
+  const c = $('#chipOk');
+  c.innerHTML = '<i></i>验收 ' + pad(n) + ' 已完成 · ' + id;
+  c.classList.add('on');
+  clearTimeout(pass._t);
+  pass._t = setTimeout(() => c.classList.remove('on'), 2600);
+}
+
+/* ============================================================
+   导航
+   ============================================================ */
+function go(k){
+  if (TABS.some(t => t.k === k)){ S.tab = k; S.stack = []; }
+  else S.stack = [{ n: k }];
+  render();
+  $('#vp').scrollTop = 0;
+}
+function push(n, p, extra){
+  S.stack.push(Object.assign({ n: n, p: p }, extra || {}));
+  render();
+  $('#vp').scrollTop = 0;
+}
+function back(){
+  if (!S.stack.length) return;
+  S.stack.pop();
+  render();
+}
+function writeHash(){
+  const v = curView();
+  let h = '#' + v.n + (v.p ? '/' + v.p : '');
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+function applyHash(){
+  const h = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+  if (!h) return;
+  const a = h.split('/');
+  const n = a[0], p = a[1];
+  if (TABS.some(t => t.k === n)){ S.tab = n; S.stack = []; return; }
+  if (!TITLE[n]) return;
+  S.stack = [{ n: n, p: p, v: n === 'kbD' ? (p === 'KB02' ? 'v2' : 'v1') : undefined }];
+}
+
+/* ============================================================
+   Toast / Sheet
+   ============================================================ */
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function openSheet(title, body){
+  const sh = $('#sheet');
+  sh.innerHTML = '<div class="sh"><b>' + title + '</b><span data-closesheet="1">关闭</span></div>' +
+    '<div class="sb">' + body + '</div>';
+  sh.classList.add('on');
+  $('#mask').classList.add('on');
+}
+function closeSheet(){
+  $('#sheet').classList.remove('on');
+  $('#mask').classList.remove('on');
+}
+
+/* ============================================================
+   模拟日期
+   ============================================================ */
+function sheetSim(){
+  const days = ['2026-10-26','2026-10-27','2026-10-28','2026-10-29','2026-10-30'];
+  const body = '<div class="mini" style="margin-bottom:10px">系统当日是 <b>' + todayStr() + '</b>。模拟日期<b>不覆盖</b>首页的「今天」，只用于周报与历史样例，界面上会一直带橙色标注。</div>' +
+    days.map(d =>
+      '<button class="btn ' + (S.sim === d ? 'pri' : 'line') + '" style="margin-bottom:7px;justify-content:space-between;padding:0 13px" data-setsim="' + d + '">' +
+      '<span>' + d + ' · ' + weekdayOf(d) + '</span><span class="mono" style="font-size:10px;opacity:.7">模拟</span></button>').join('') +
+    '<button class="btn ghost" style="margin-top:4px" data-setsim="">退出模拟，用系统当日</button>';
+  openSheet('模拟日期', body);
+}
+
+/* ============================================================
+   任务
+   ============================================================ */
+function nextTaskId(){
+  const n = TASKS.map(t => +t.id.slice(1)).sort((a, b) => b - a)[0] || 0;
+  return 'K' + pad(n + 1);
+}
+function newTask(){
+  const id = nextTaskId();
+  TASKS.push({ id:id, pid:'P01', nm:'新任务（待补充标题）', who:'', due:'', pri:'中', st:'待开始', upd: todayStr() + 'T' + hmNow() });
+  S.newTid = id;
+  push('taskD', id);
+  toast('已新建 ' + id + ' · 编号已分配');
+}
+function sheetTask(id){
+  const t = TASKS.filter(x => x.id === id)[0];
+  if (!t) return;
+  const opt = (arr, cur) => arr.map(x => '<option' + (x === cur ? ' selected' : '') + '>' + x + '</option>').join('');
+  const body =
+    '<div class="fld"><label>任务标题</label><input id="f_nm" value="' + esc(t.nm) + '"></div>' +
+    '<div class="fld"><label>负责人<em>空 = 未知，不猜补</em></label><input id="f_who" value="' + esc(t.who) + '" placeholder="留空表示未知"></div>' +
+    '<div class="fld"><label>截止日期<em>Asia/Shanghai</em></label><input id="f_due" type="date" value="' + (t.due || '') + '"></div>' +
+    '<div class="fld"><label>优先级</label><select id="f_pri">' + opt(['高','中','低'], t.pri) + '</select></div>' +
+    '<div class="fld"><label>状态</label><select id="f_st">' + opt(['待开始','进行中','已完成','待确认'], t.st) + '</select></div>' +
+    '<div class="fld"><label>所属项目</label><select id="f_pid">' + opt(['P01','P02'], t.pid) + '</select></div>' +
+    '<button class="btn pri" data-savetask="' + id + '">保存</button>' +
+    '<div class="mini" style="margin-top:8px">保存后 <b>ID 不变</b>，只更新字段并留下前后对照记录。</div>';
+  openSheet('编辑任务 · ' + id, body);
+}
+function saveTask(id){
+  const t = TASKS.filter(x => x.id === id)[0];
+  if (!t) return;
+  const nm = $('#f_nm').value.trim(), who = $('#f_who').value.trim();
+  const due = $('#f_due').value, pri = $('#f_pri').value, st = $('#f_st').value, pid = $('#f_pid').value;
+  if (!nm){ $('#f_nm').parentNode.classList.add('err'); return toast('标题不能为空'); }
+  const rec = recId('REC');
+  const diffs = [];
+  [['标题', t.nm, nm, 'nm'], ['负责人', t.who || '（未知）', who || '（未知）', 'who'],
+   ['截止日期', t.due || '（未知）', due || '（未知）', 'due'], ['优先级', t.pri, pri, 'pri'],
+   ['状态', t.st, st, 'st'], ['所属项目', t.pid, pid, 'pid']].forEach(d => {
+    if (String(d[1]) !== String(d[2])) diffs.push({ f: d[0], o: d[1], n: d[2], at: hmNow(), rec: rec });
+  });
+  if (!diffs.length){ closeSheet(); return toast('没有改动'); }
+  t.nm = nm; t.who = who; t.due = due; t.pri = pri; t.st = st; t.pid = pid;
+  t.upd = todayStr() + 'T' + hmNow();
+  S.hist[id] = (S.hist[id] || []).concat(diffs).slice(-6);
+  closeSheet();
+  render();
+  pass(1, rec);
+  if (S.newTid === id) pass(2, rec);
+  toast('已保存 ' + id + ' · ID 未变 · ' + diffs.length + ' 处改动');
+}
+function taskDone(id){
+  const t = TASKS.filter(x => x.id === id)[0];
+  if (!t) return;
+  const o = t.st;
+  t.st = '已完成';
+  t.upd = todayStr() + 'T' + hmNow();
+  const rec = recId('REC');
+  S.hist[id] = (S.hist[id] || []).concat([{ f:'状态', o:o, n:'已完成', at:hmNow(), rec:rec }]).slice(-6);
+  render();
+  pass(1, rec);
+  toast('已完成 · 总览与进度条已同步');
+}
+
+/* ============================================================
+   物资
+   ============================================================ */
+function sheetMat(id){
+  const m = MATS.filter(x => x.id === id)[0];
+  if (!m) return;
+  const opt = (arr, cur) => arr.map(x => '<option' + (x === cur ? ' selected' : '') + '>' + x + '</option>').join('');
+  const body =
+    '<div class="fld"><label>数量<em>updated_at 会自动刷新</em></label><input id="m_qty" type="number" value="' + m.qty + '"></div>' +
+    '<div class="fld"><label>状态</label><select id="m_st">' + opt(['已登记完好','待检'], m.st) + '</select>' +
+      '<div class="hint">转「已登记完好」前须完成专业检查；待检不计入可借数量。</div></div>' +
+    '<div class="fld"><label>库位</label><input id="m_loc" value="' + esc(m.loc) + '"></div>' +
+    '<div class="fld"><label>责任人<em>空 = 未知，不猜补</em></label><input id="m_who" value="' + esc(m.who) + '" placeholder="留空表示未知"></div>' +
+    '<button class="btn pri" data-savemat="' + id + '">保存并记录变更</button>';
+  openSheet('更新台账 · ' + id, body);
+}
+function saveMat(id){
+  const m = MATS.filter(x => x.id === id)[0];
+  if (!m) return;
+  const qty = +$('#m_qty').value, st = $('#m_st').value, loc = $('#m_loc').value.trim(), who = $('#m_who').value.trim();
+  if (!(qty >= 0)) return toast('数量必须是非负数字');
+  const rec = recId('REC');
+  const diffs = [];
+  if (qty !== m.qty) diffs.push({ f:'数量', o:m.qty + ' ' + m.unit, n:qty + ' ' + m.unit, at:hmNow(), rec:rec });
+  if (st !== m.st) diffs.push({ f:'状态', o:m.st, n:st, at:hmNow(), rec:rec });
+  if (loc !== m.loc) diffs.push({ f:'库位', o:m.loc, n:loc, at:hmNow(), rec:rec });
+  if (who !== m.who) diffs.push({ f:'责任人', o:m.who || '（未知）', n:who || '（未知）', at:hmNow(), rec:rec });
+  if (!diffs.length){ closeSheet(); return toast('没有改动'); }
+  m.qty = qty; m.st = st; m.loc = loc; m.who = who;
+  m.upd = todayStr() + 'T' + hmNow();
+  m.date = todayStr();
+  S.mhist[id] = (S.mhist[id] || []).concat(diffs).slice(-6);
+  closeSheet();
+  render();
+  if (id === 'M03') pass(5, rec);
+  toast('已写入 ' + id + ' · ' + diffs.length + ' 处变更 · ' + rec);
+}
+
+/* ============================================================
+   知识库
+   ============================================================ */
+function setKbq(q){
+  S.kbq = q;
+  render();
+  if (q === '先登记'){
+    const hit = KB_RAW.filter(k => k.st === '当前有效' && k.id === 'KB02' && k.body.indexOf('先登记') >= 0)[0];
+    if (hit) pass(4, 'REC-' + todayStr().replace(/-/g, '') + '-KB02@' + hit.v);
+  }
+}
+function sheetImport(){
+  const body =
+    '<div class="mini" style="margin-bottom:10px">本版支持 <b>Markdown / TXT</b> 正文检索。选一个文件试试——解析失败会明确报错，不会假装成功。</div>' +
+    '<button class="btn line" style="margin-bottom:7px;justify-content:flex-start;padding:0 13px" data-impfile="md">' +
+      svg(IC.file, 14) + '&nbsp;KB07_v1_物资盘点口径.md' + '<span class="mini" style="margin-left:auto">Markdown</span></button>' +
+    '<button class="btn line" style="margin-bottom:7px;justify-content:flex-start;padding:0 13px" data-impfile="txt">' +
+      svg(IC.file, 14) + '&nbsp;队务备忘_20261030.txt' + '<span class="mini" style="margin-left:auto">纯文本</span></button>' +
+    '<button class="btn line" style="justify-content:flex-start;padding:0 13px" data-impfile="pdf">' +
+      svg(IC.file, 14) + '&nbsp;环球计划2018中文版.pdf' + '<span class="mini" style="margin-left:auto">PDF</span></button>';
+  openSheet('导入知识文档', body);
+}
+function importFile(kind){
+  if (kind === 'pdf'){
+    openSheet('导入结果',
+      '<div class="note bad" style="margin:0"><span class="ni">' + svg(IC.alert, 13) + '</span>' +
+      '<div><b>解析失败</b>　本版只做 Markdown / TXT 正文检索，PDF 需要先转成文本再导入。<br>' +
+      '<b>未导入任何内容</b>——不是「导入成功但内容为空」。</div></div>' +
+      '<div class="mini" style="margin-top:10px">把 PDF 转成 .md / .txt 后再选一次即可。OCR、向量检索为选做，本版不做。</div>' +
+      '<button class="btn ghost" style="margin-top:12px" data-closesheet="1">知道了</button>');
+    return;
+  }
+  openSheet('导入结果',
+    '<div class="note ok" style="margin:0"><span class="ni">' + svg(IC.check, 13) + '</span>' +
+    '<div><b>解析成功</b>　新增 1 个知识条目 · v1 · 当前有效。<br>' +
+    '已抽取标题、分类与正文，可在检索中命中。</div></div>' +
+    '<button class="btn ghost" style="margin-top:12px" data-closesheet="1">好</button>');
+}
+
+/* ============================================================
+   AI 整理
+   ============================================================ */
+function quickPick(){
+  S.basket = [
+    { id:'KB02', v:'v2', nm:'物资借还登记' },
+    { id:'KB04', v:'v1', nm:'周报事实核对' },
+    { id:'RES04', v:'', nm:'物资记录校对说明' },
+    { id:'LOG05', v:'', nm:'校对进行中，部分借还信息待补' }
+  ];
+  render();
+  toast('已选 4 条材料');
+}
+function mkPkg(){
+  const at = todayStr() + ' ' + hmNow();
+  const id = 'PKG-' + todayStr().replace(/-/g, '') + '-' + pad((S.rec = S.rec + 1));
+  const lines = S.basket.map(b => ' · ' + b.id + (b.v ? '@' + b.v : '') + ' ' + b.nm).join('\n');
+  const text = '任务包 ' + id + '\n' +
+    '范围：2026-10-26 至 2026-10-30（含首尾）\n' +
+    '任务：用下面选中的知识条目回答「借用物资需要留什么记录？」，并把本周事实整理成周报。\n\n' +
+    '材料：\n' + lines + '\n\n' +
+    '要求：\n' +
+    ' 1. 每个事实后标注来源编号（KBxx@vx / RESxx / LOGxx / Kxx）；\n' +
+    ' 2. 资料没写的事项一律写「待补充」，不得补造；\n' +
+    ' 3. 草稿拟好不等于通知发送，目录完成不等于实物盘点完成。';
+  S.pkg = { id:id, at:at, text:text, refs:S.basket.map(b => b.id + (b.v ? '@' + b.v : '')) };
+  S.paste = ''; S.checks = null; S.report = false;
+  render();
+  toast('任务包已生成 · ' + id);
+}
+function doCheck(){
+  const t = ($('#paste') ? $('#paste').value : S.paste) || '';
+  if (!t.trim()) return toast('先把导回内容粘进来');
+  S.paste = t;
+  S.checks = runCheck(t);
+  render();
+  toast(S.checks.conflicts.length ? '发现 ' + S.checks.conflicts.length + ' 处冲突' : '校验通过，可人工采纳');
+}
+function fillDemo(){
+  S.paste = DEMO_BAD;
+  S.checks = runCheck(DEMO_BAD);
+  render();
+  toast('已填入示例草稿，看校验结果');
+}
+function fixDraft(){
+  S.paste = DEMO_GOOD;
+  S.checks = runCheck(DEMO_GOOD);
+  render();
+  toast('已按校验意见修正');
+}
+function accept(){
+  S.report = true;
+  render();
+  pass(7, S.pkg.id + ' / ' + S.pkg.refs.join('+'));
+  toast('已采纳 · 周报已生成');
+}
+
+/* ============================================================
+   日报
+   ============================================================ */
+function sendDaily(){
+  openSheet('发送日报',
+    '<div class="mini">发送后状态会从 <b>草稿</b> 变成 <b>已发送</b>，并记下发送时间。这一步只是通知队友，不改动内容。</div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+      '<button class="btn ghost" data-closesheet="1">再等等</button>' +
+      '<button class="btn pri" data-confirmsend="1">确认发送</button>' +
+    '</div>');
+}
+function confirmSend(){
+  S.todayStatus = '已发送';
+  S.sentAt = todayStr() + 'T' + hmNow();
+  S.savedAt = todayStr() + ' ' + hmNow();
+  closeSheet();
+  render();
+  pass(6, recId('REC'));
+  toast('已发送 · 与草稿状态已区分');
+}
+function sheetDaily(d){
+  const line = (t, arr) => arr && arr.length
+    ? '<div class="mini" style="margin-top:8px">' + t + '</div>' +
+      arr.map(x => '<div style="font-size:12px;line-height:1.7">· ' + esc(x) + '</div>').join('') : '';
+  openSheet('日报 · ' + d.date,
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">' +
+      '<span class="mono" style="font-size:12px;font-weight:600">' + d.date + '</span>' + pill(d.st) +
+      (d.sent ? '<span class="mini">发送于 ' + d.sent.slice(11) + '</span>' : '') + '</div>' +
+    line('事项', d.items) + line('成果', d.gain) + line('证据', d.ev) +
+    line('问题', d.prob) + line('下一步', d.next) +
+    '<div class="hr"></div><div class="mini">来源 ' + d.src.join(' / ') + '</div>');
+}
+function sheetDailyEdit(){
+  const d = DAILY[DAILY.length - 1];
+  openSheet('编辑草稿',
+    '<div class="fld"><label>事项<em>每行一条</em></label><textarea id="d_items">' + esc(d.items.join('\n')) + '</textarea></div>' +
+    '<div class="fld"><label>成果</label><textarea id="d_gain">' + esc(d.gain.join('\n')) + '</textarea></div>' +
+    '<div class="fld"><label>问题</label><textarea id="d_prob">' + esc(d.prob.join('\n')) + '</textarea></div>' +
+    '<div class="fld"><label>下一步</label><textarea id="d_next">' + esc(d.next.join('\n')) + '</textarea></div>' +
+    '<button class="btn pri" data-savedaily="1">保存草稿</button>');
+}
+function saveDaily(){
+  const d = DAILY[DAILY.length - 1];
+  const sp = v => v.split('\n').map(x => x.trim()).filter(Boolean);
+  d.items = sp($('#d_items').value);
+  d.gain = sp($('#d_gain').value);
+  d.prob = sp($('#d_prob').value);
+  d.next = sp($('#d_next').value);
+  closeSheet();
+  render();
+  toast('草稿已保存 · 仍未发送');
+}
+
+/* ============================================================
+   数据导入
+   ============================================================ */
+function doImport(i){
+  const f = IMPORTS[i];
+  S.batch = { id:'IMP-' + todayStr().replace(/-/g, '') + '-' + pad(i + 1), f:f.f, add:f.add, upd:f.upd, skip:0, round:1 };
+  S.savedAt = todayStr() + ' ' + hmNow();
+  render();
+  toast('已导入 · 新增 ' + f.add + ' / 更新 ' + f.upd);
+}
+function reImport(i){
+  const f = IMPORTS[i];
+  S.batch = { id:S.batch ? S.batch.id : 'IMP-X', f:f.f, add:0, upd:0, skip:f.rows, round:2 };
+  render();
+  pass(8, S.batch.id + ' 跳过 ' + f.rows);
+  toast('第二次导入：新增 0 行');
+}
+
+/* ============================================================
+   设置与备份
+   ============================================================ */
+function backup(){
+  const n = S.baks.length + 1;
+  S.baks.unshift({
+    id: 'BKP-' + todayStr().replace(/-/g, '') + '-' + pad(n),
+    at: todayStr() + ' ' + hmNow(),
+    size: (128 + n * 4) + ' KB',
+    scope: '数据库 rescuedesk.sqlite + 资料目录 6 份 kb / 4 份 res'
+  });
+  S.savedAt = todayStr() + ' ' + hmNow();
+  render();
+  toast('已生成备份副本');
+}
+function restore(id){
+  S.restored = true;
+  S.savedAt = todayStr() + ' ' + hmNow();
+  render();
+  pass(9, id + ' 恢复校验 ' + (TASKS.length + MATS.length + LOGS.length) + ' 条一致');
+  toast('已从 ' + id + ' 恢复 · 条数一致');
+}
+function reloadApp(){
+  const before = TASKS.length + '/' + MATS.length + '/' + LOGS.length;
+  S.reloaded = false;
+  render();
+  setTimeout(() => {
+    const after = TASKS.length + '/' + MATS.length + '/' + LOGS.length;
+    S.reloaded = (before === after);
+    render();
+    toast(before === after ? '重开完成 · ' + after + ' 条，与停止前一致' : '条数不一致，请从备份恢复');
+  }, 600);
+}
+
+/* ============================================================
+   事件
+   ============================================================ */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-tab],[data-back],[data-go],[data-taskd],[data-matd],[data-kbd],[data-projd],' +
+    '[data-areag],[data-sim],[data-setsim],[data-newtask],[data-taskedit],[data-savetask],[data-taskdone],[data-taskreopen],' +
+    '[data-matedit],[data-savemat],[data-basket],[data-rmbasket],[data-quickpick],[data-mkpkg],[data-copypkg],' +
+    '[data-filldemo],[data-check],[data-fix],[data-accept],[data-clearpaste],[data-kbhist],[data-kbq2],[data-kbv2],' +
+    '[data-kbimport],[data-impfile],[data-dailysend],[data-confirmsend],[data-dailyrevoke],[data-dailyedit],[data-savedaily],' +
+    '[data-dailyd],[data-impd],[data-doimport],[data-reimport],[data-impback],[data-backup],[data-restore],[data-reload],' +
+    '[data-clear],[data-closesheet],[data-close]');
+  if (!el) return;
+  const d = el.dataset;
+
+  if (d.closesheet) return closeSheet();
+  if (d.tab) return go(d.tab);
+  if (d.back !== undefined) return back();
+  if (d.go){
+    if (d.go === 'weekly'){ push('weekly'); return; }
+    return go(d.go);
+  }
+  if (d.areag) return go(d.areag);
+  if (d.taskd) return push('taskD', d.taskd);
+  if (d.matd) return push('matD', d.matd);
+  if (d.kbd) return push('kbD', d.kbd, { v: d.kbv || 'v1' });
+  if (d.projd) { push('projD', d.projd); if (d.projd === 'P02') pass(3, 'REC-' + todayStr().replace(/-/g, '') + '-P02'); return; }
+  if (d.sim) return sheetSim();
+  if (d.setsim !== undefined){ S.sim = d.setsim || null; closeSheet(); render(); toast(S.sim ? '模拟日期 ' + S.sim : '已退出模拟，用系统当日'); return; }
+  if (d.newtask) return newTask();
+  if (d.taskedit) return sheetTask(d.taskedit);
+  if (d.savetask) return saveTask(d.savetask);
+  if (d.taskdone) return taskDone(d.taskdone);
+  if (d.taskreopen) return toast('保持已完成状态，未改动');
+  if (d.matedit) return sheetMat(d.matedit);
+  if (d.savemat) return saveMat(d.savemat);
+
+  if (d.basket){
+    const a = d.basket.split('|');
+    const k = KB_RAW.filter(x => x.id === a[0] && x.v === a[1])[0];
+    if (!S.basket.some(b => b.id === a[0] && b.v === a[1])){
+      S.basket.push({ id:a[0], v:a[1], nm:k ? k.nm : a[0] });
+      render();
+      toast('已加入选材篮 · ' + a[0] + '@' + a[1]);
+    } else toast('已经在选材篮里了');
+    return;
+  }
+  if (d.rmbasket !== undefined){
+    S.basket.splice(+d.rmbasket, 1);
+    render();
+    return;
+  }
+  if (d.quickpick) return quickPick();
+  if (d.mkpkg) return mkPkg();
+  if (d.copypkg) return copyText(S.pkg.text, '任务包已复制');
+  if (d.filldemo) return fillDemo();
+  if (d.check) return doCheck();
+  if (d.fix) return fixDraft();
+  if (d.accept) return accept();
+  if (d.clearpaste){ S.paste = ''; S.checks = null; render(); return; }
+
+  if (d.kbhist){ S.kbHist = !S.kbHist; render(); return; }
+  if (d.kbq2) return setKbq(d.kbq2);
+  if (d.kbv2){
+    const a = d.kbv2.split('|');
+    const top = S.stack[S.stack.length - 1];
+    if (top) { top.p = a[0]; top.v = a[1]; }
+    render();
+    return;
+  }
+  if (d.kbimport) return sheetImport();
+  if (d.impfile) return importFile(d.impfile);
+
+  if (d.dailysend) return sendDaily();
+  if (d.confirmsend) return confirmSend();
+  if (d.dailyrevoke){ S.todayStatus = '草稿'; S.sentAt = ''; render(); toast('已撤回为草稿'); return; }
+  if (d.dailyedit) return sheetDailyEdit();
+  if (d.savedaily) return saveDaily();
+  if (d.dailyd){
+    const x = DAILY.filter(y => y.id === d.dailyd)[0] ||
+              LOGS.filter(y => y.id === d.dailyd)[0];
+    if (!x) return;
+    if (x.items) return sheetDaily(x);
+    return openSheet('日志 · ' + x.id,
+      '<div class="kv"><span class="k">日期</span><span class="v">' + x.date + '</span></div>' +
+      '<div class="kv"><span class="k">内容</span><span class="v">' + esc(x.txt) + '</span></div>' +
+      '<div class="kv"><span class="k">源任务</span><span class="v mono">' + x.tid + '</span></div>' +
+      '<div class="kv"><span class="k">证据</span><span class="v mono">' + x.ev + '</span></div>' +
+      '<div class="kv"><span class="k">状态</span><span class="v">' + x.st + '</span></div>');
+  }
+
+  if (d.impd !== undefined){ S.imp = +d.impd; render(); return; }
+  if (d.doimport !== undefined) return doImport(+d.doimport);
+  if (d.reimport !== undefined) return reImport(+d.reimport);
+  if (d.impback){ S.imp = null; render(); return; }
+
+  if (d.backup) return backup();
+  if (d.restore) return restore(d.restore);
+  if (d.reload) return reloadApp();
+
+  if (d.clear){
+    if (d.clear === 'tq') S.tq = '';
+    if (d.clear === 'mq') S.mq = '';
+    if (d.clear === 'kbq') S.kbq = '';
+    render();
+    return;
+  }
+});
+document.addEventListener('input', function(e){
+  const id = e.target.id;
+  if (id === 'tq'){ S.tq = e.target.value; render(); refocus('tq'); }
+  else if (id === 'mq'){ S.mq = e.target.value; render(); refocus('mq'); }
+  else if (id === 'kbq'){ S.kbq = e.target.value; render(); refocus('kbq'); }
+  else if (id === 'paste'){ S.paste = e.target.value; }
+});
+function refocus(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.focus();
+  const v = el.value;
+  el.setSelectionRange(v.length, v.length);
+}
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){
+    if ($('#sheet').classList.contains('on')) return closeSheet();
+    if (S.stack.length) return back();
+  }
+  if (e.key === 'Enter' && (e.target.id === 'tq' || e.target.id === 'mq' || e.target.id === 'kbq')){
+    e.target.blur();
+  }
+});
+$('#mask').addEventListener('click', closeSheet);
+
+function copyText(txt, okMsg){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  toast(ok ? okMsg : '复制失败，请手动选择文本');
+}
+
+/* ============================================================
+   状态栏 / 自适应 / 启动
+   ============================================================ */
+function paintBar(){
+  const d = new Date();
+  $('#sbar').innerHTML =
+    '<span>' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</span>' +
+    '<span class="r">' +
+      '<svg width="15" height="11" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="4.6" y="5.2" width="3" height="6.8" rx="1"/><rect x="9.2" y="2.8" width="3" height="9.2" rx="1"/><rect x="13.8" y="0" width="3" height="12" rx="1"/></svg>' +
+      '<span style="font-size:10.6px;font-weight:600;letter-spacing:.02em">5G</span>' +
+      '<svg width="21" height="11" viewBox="0 0 24 12" fill="none"><rect x=".6" y="1.2" width="19" height="9.6" rx="2.8" stroke="currentColor" stroke-opacity=".42"/><rect x="2.4" y="3" width="13.6" height="6" rx="1.6" fill="currentColor"/><path d="M21.4 4.4v3.2" stroke="currentColor" stroke-opacity=".42" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+    '</span>';
+}
+function fit(){
+  const w = window.innerWidth, h = window.innerHeight;
+  const pw = $('#pw');
+  if (!pw) return;
+  if (w <= 520){ pw.style.transform = 'none'; return; }
+  const avail = h - 48;
+  const s = Math.min(1, avail / 844);
+  pw.style.transform = 'scale(' + s.toFixed(4) + ')';
+  pw.style.height = (844 * s) + 'px';
+}
+
+function boot(){
+  paintBar();
+  setInterval(paintBar, 20000);
+  applyHash();
+  render();
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function(){ applyHash(); render(); });
+}
+boot();
+
+</script>
+</body>
+</html>

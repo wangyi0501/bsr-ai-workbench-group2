@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>救援机构 AI 工作台 · 管理后台（PC）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif; background:#F4F7FC; color:#1C2B3A; font-size:14px; }
+  button { font-family:inherit; cursor:pointer; }
+  input,select,textarea { font-family:inherit; font-size:13.5px; }
+  /* ---------- 登录门禁 ---------- */
+  #gate { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg,#2E7CF6 0%,#1B5FD9 52%,#0E3E93 100%); }
+  #gate .box { width:360px; max-width:92vw; background:#fff; border-radius:14px; padding:30px 28px 24px;
+    box-shadow:0 18px 60px rgba(0,20,50,.45); }
+  #gate h1 { font-size:17px; color:#0F2B4C; }
+  #gate .gate-logo { display:block; width:76px; height:76px; margin:0 auto; filter:drop-shadow(0 4px 10px rgba(8,40,80,.28)); }
+  #gate .gate-slogan { text-align:center; font-size:21px; letter-spacing:.14em; text-indent:.14em; color:#0B3C6B; font-weight:800; margin-top:12px; line-height:1.4; }
+  #gate .gate-slogan em { display:block; font-style:normal; font-size:9.5px; letter-spacing:.28em; text-indent:.28em; color:#F08A24; font-weight:700; margin-top:6px; white-space:nowrap; }
+  #gate .gate-slogan i { display:block; font-style:normal; height:2px; width:64px; margin:11px auto 0; border-radius:2px;
+    background:linear-gradient(90deg,transparent,#1B6BF2 30%,#F08A24 70%,transparent); }
+  #gate .gate-head { text-align:center; margin-top:4px; }
+  #gate .gate-pw { display:flex; align-items:center; gap:7px; margin-top:12px; background:#F2F7FD; border:.5px solid #D5E3F2;
+    border-radius:9px; padding:9px 12px; font-size:12.4px; color:#3C5069; cursor:pointer; }
+  #gate .gate-pw b { font-family:var(--mono,monospace); color:#1B6BF2; font-size:13px; letter-spacing:.04em; }
+  #gate .gate-pw em { margin-left:auto; font-style:normal; font-size:10.6px; color:#7C90A9; }
+  #gate .sub { font-size:12px; color:#5B7392; margin-top:5px; line-height:1.6; }
+  #gate input { width:100%; margin-top:14px; border:1px solid #C9D6E6; border-radius:9px; padding:10px 12px; outline:none; }
+  #gate input:focus { border-color:#1B6BF2; }
+  #gate .gbtn { width:100%; margin-top:12px; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    background:#1B6BF2; color:#fff; box-shadow:0 6px 16px -8px rgba(27,107,242,.6); }
+  #gate .gbtn:disabled { background:#9FB4CE; cursor:not-allowed; }
+  #gate .gerr { font-size:12.4px; color:#BE2F3D; margin-top:9px; min-height:17px; line-height:1.55; }
+  #gate .hint { font-size:11.4px; color:#7C90A9; margin-top:12px; line-height:1.7; border-top:.5px solid #E7EDF5; padding-top:10px; }
+  /* ---------- 布局（v2.44 浅色 SaaS 仪表盘风） ---------- */
+  #app { display:none; min-height:100vh; }
+  #app.on { display:flex; }
+  .side { width:212px; flex:none; background:#fff; color:#44586F; border-right:1px solid #E9EEF6;
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
+  .side .brand { padding:16px 14px 12px; border-bottom:1px solid #EEF2F8; display:flex; align-items:center; gap:10px; }
+  .side .brand img { width:40px; height:40px; flex:none; border-radius:50%; background:#EFF4FC; }
+  .side .brand .bt { min-width:0; }
+  .side .brand b { font-size:14.2px; color:#14243D; display:block; line-height:1.45; }
+  .side .brand span { font-size:10.6px; color:#8598AE; display:block; margin-top:1px; }
+  .side nav { flex:1; padding:10px 8px; overflow:auto; }
+  .side nav a { display:flex; align-items:center; gap:9px; padding:10px 12px; margin:2px 0; color:#44586F; text-decoration:none;
+    font-size:13.4px; border-radius:10px; transition:background .14s,color .14s; }
+  .side nav a:hover { background:#F3F7FD; }
+  .side nav a.on { background:#EAF1FE; color:#1B6BF2; font-weight:600; }
+  .side nav a .n { margin-left:auto; font-size:10.6px; background:#EEF2F8; color:#44586F; border-radius:9px; padding:1px 7px; }
+  .side nav a.on .n { background:#fff; color:#1B6BF2; }
+  .side nav a .n.warn { background:#D9483C; color:#fff !important; }
+  .side .foot { padding:12px 18px; font-size:10.8px; color:#93A3B6; border-top:1px solid #EEF2F8; line-height:1.7; }
+  .main { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .top { height:54px; background:#fff; border-bottom:1px solid #E9EEF6; box-shadow:0 2px 10px -6px rgba(23,72,150,.10);
+    display:flex; align-items:center; gap:12px; padding:0 24px; position:sticky; top:0; z-index:10; }
+  .top .tt { font-size:15px; font-weight:700; color:#14243D; }
+  .top .tag { font-size:10.6px; background:#EAF2FE; color:#1B6BF2; border-radius:5px; padding:2px 8px; }
+  .top .who { margin-left:auto; font-size:12.4px; color:#5B7392; display:flex; align-items:center; gap:10px; }
+  .top .who button { border:1px solid #C9D6E6; background:#fff; border-radius:7px; padding:5px 12px; font-size:12px; color:#3C5069; }
+  .top .who button:hover { border-color:#1B6BF2; color:#1B6BF2; }
+  .content { padding:22px 24px 40px; max-width:1180px; width:100%; }
+  /* ---------- 组件 ---------- */
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .stat { position:relative; overflow:hidden; background:#fff; border:0; border-radius:14px; padding:14px 16px;
+    box-shadow:0 3px 14px -6px rgba(23,72,150,.14); }
+  .stat::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:#1B6BF2; }
+  .cards .stat:nth-child(2)::before { background:#0C8F63; }
+  .cards .stat:nth-child(3)::before { background:#F08A24; }
+  .cards .stat:nth-child(4)::before { background:#7A5AF8; }
+  .stat b { font-size:22px; color:#14243D; }
+  .stat .l { font-size:12px; color:#5B7392; margin-top:2px; }
+  .stat .s { font-size:11.4px; margin-top:6px; color:#3C5069; line-height:1.6; }
+  .card { background:#fff; border:0; border-radius:14px; margin-top:14px; overflow:hidden;
+    box-shadow:0 3px 14px -6px rgba(23,72,150,.12); }
+  .card .hd { padding:12px 16px; border-bottom:1px solid #EEF2F8; display:flex; align-items:center; gap:10px; }
+  .card .hd b { font-size:13.6px; color:#14243D; }
+  .card .hd .r { margin-left:auto; font-size:11.6px; color:#5B7392; }
+  .card .bd { padding:12px 16px; }
+  .pill { display:inline-block; font-size:10.8px; border-radius:5px; padding:2px 8px; white-space:nowrap; }
+  .p-ok  { background:#E4F4EB; color:#1B7F4D; }
+  .p-run { background:#EAF2FE; color:#1B6BF2; }
+  .p-wait{ background:#FDF3E4; color:#9A6206; }
+  .p-bad { background:#FBE9E7; color:#BE2F3D; }
+  .p-mute{ background:#EEF2F8; color:#5B7392; }
+  table.tbl { width:100%; border-collapse:collapse; font-size:12.8px; }
+  .tbl th { text-align:left; font-size:11.4px; color:#5B7392; font-weight:600; padding:9px 12px; background:#F6F9FE;
+    border-bottom:1px solid #E9EEF6; white-space:nowrap; }
+  .tbl td { padding:9px 12px; border-bottom:.5px solid #EFF3F9; vertical-align:top; line-height:1.55; }
+  .tbl tr:hover td { background:#F8FBFF; }
+  .mono { font-family:Consolas,Menlo,monospace; font-size:11.6px; color:#1B6BF2; }
+  .btn { border:1px solid #D5DFEC; background:#fff; border-radius:9px; padding:6px 13px; font-size:12.2px; color:#2C4258; transition:.14s; }
+  .btn:hover { border-color:#1B6BF2; color:#1B6BF2; }
+  .btn.p { background:#1B6BF2; border-color:#1B6BF2; color:#fff; font-weight:600; box-shadow:0 4px 12px -6px rgba(27,107,242,.5); }
+  .btn.p:hover { background:#0E55C9; }
+  .btn.d { color:#BE2F3D; border-color:#E4B7BB; }
+  .btn.d:hover { border-color:#BE2F3D; }
+  .btn:disabled { color:#9FB4CE; border-color:#DDE5EF; cursor:not-allowed; }
+  .toolbar { display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  .toolbar select, .toolbar input { border:1px solid #C9D6E6; border-radius:8px; padding:7px 10px; background:#fff; outline:none; }
+  .toolbar .sp { flex:1; }
+  .risk { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:.5px solid #EFF3F9; }
+  .risk:first-child { border-top:0; }
+  .risk .dot { width:8px; height:8px; border-radius:50%; margin-top:6px; flex:none; }
+  .risk .tx { flex:1; font-size:12.8px; line-height:1.65; }
+  .risk .tx small { display:block; color:#5B7392; font-size:11.4px; margin-top:2px; }
+  .note { font-size:12px; color:#5B7392; line-height:1.75; background:#F7FAFD; border:1px solid #E4EAF2;
+    border-radius:9px; padding:10px 14px; margin-top:12px; }
+  .note b { color:#0F2B4C; }
+  .tl { padding:4px 0; }
+  .tl .it { display:flex; gap:10px; padding:8px 0; border-top:.5px solid #EFF3F9; font-size:12.6px; line-height:1.6; }
+  .tl .it:first-child { border-top:0; }
+  .tl .at { color:#8598AE; font-size:11.2px; white-space:nowrap; padding-top:2px; width:112px; flex:none; }
+  /* ---------- 弹层 / Toast ---------- */
+  #mask { position:fixed; inset:0; background:rgba(8,25,50,.45); z-index:60; display:none; align-items:flex-start; justify-content:center; }
+  #mask.on { display:flex; }
+  #modal { background:#fff; border-radius:13px; width:440px; max-width:94vw; margin-top:9vh; padding:20px 22px;
+    max-height:80vh; overflow:auto; }
+  #modal h3 { font-size:14.6px; color:#0F2B4C; margin-bottom:12px; }
+  #modal .f { margin-top:11px; }
+  #modal .f label { display:block; font-size:12px; color:#5B7392; margin-bottom:4px; }
+  #modal .f input, #modal .f select, #modal .f textarea { width:100%; border:1px solid #C9D6E6; border-radius:8px; padding:8px 10px; outline:none; }
+  #modal .f textarea { min-height:66px; resize:vertical; }
+  #modal .mbtns { display:flex; gap:9px; justify-content:flex-end; margin-top:16px; }
+  #toast { position:fixed; left:50%; bottom:34px; transform:translateX(-50%) translateY(20px); background:#0F2B4C; color:#fff;
+    border-radius:9px; padding:10px 20px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:90; max-width:80vw; }
+  #toast.on { opacity:1; transform:translateX(-50%); }
+</style>
+</head>
+<body>
+
+<!-- 登录门禁：与管理员口令一致；正式版必须换成服务端校验 -->
+<div id="gate">
+  <div class="box">
+    <img class="gate-logo" src="assets/bsr-logo.png" alt="蓝天救援徽标" onerror="this.style.display='none'">
+    <div class="gate-slogan">蓝伴同行~共赴山海<em>BLUE COMPANION · TO SEA &amp; MOUNTAIN</em><i></i></div>
+    <div class="gate-head"><h1>管理后台 · 管理员登录</h1></div>
+    <div class="sub" style="text-align:center">救援机构 AI 工作台 · PC 管理端（v2.44 · 真实内测）<br>面向队长 / 队务管理员</div>
+    <input id="gpw" type="password" placeholder="管理员口令" autocomplete="off">
+    <div class="gate-pw" id="gatePwFill" role="button" tabindex="0" title="点按填入口令">口令：<b>bsr@2026</b><em>点按填入</em></div>
+    <button class="gbtn" id="gbtn">登 录</button>
+    <div class="gerr" id="gerr"></div>
+    <div class="hint">口令与队员端一致 · 连错 3 次冷却 30 秒（正式版由服务端锁定 15 分钟）。会话 12 小时过期，数据为内存样例，刷新复原。</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="side">
+    <div class="brand"><img src="assets/bsr-logo-256.png" alt="蓝天救援徽标" onerror="this.style.display='none'"><div class="bt"><b>救援机构 AI 工作台</b><span>管理后台 · PC 端 v2.44</span></div></div>
+    <nav id="nav"></nav>
+    <div style="padding:8px 14px 0;font-size:12px"><a href="index.html" style="color:#9CC3F0;text-decoration:none">↗ 打开队员工作台</a></div>
+    <div class="foot">样例数据与队员端 index.html 同口径<br>（台账 06_关键数据口径 · 附表 2）</div>
+  </div>
+  <div class="main">
+    <div class="top">
+      <span class="tt" id="vtitle">总览</span>
+      <span class="tag" id="vtag"></span>
+      <span class="who"><span id="whoTxt">管理员</span><button data-act="logout">退出登录</button></span>
+    </div>
+    <div class="content" id="view"></div>
+  </div>
+</div>
+
+<div id="mask"><div id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- 站点分享码透传（v2.18） ----------
+   线上托管是分享链接，地址必须带 ?sharecode=xxxx，否则服务器 403。
+   后台里跳队员登录/工作台也要带上，否则「点了打不开」。 */
+window.__SC = (function(){
+  var sc = '';
+  try{ sc = new URLSearchParams(location.search).get('sharecode') || ''; }catch(e){ sc = ''; }
+  if (!sc){ try{ sc = localStorage.getItem('bsr_sc') || ''; }catch(e){ sc = ''; } }
+  else { try{ localStorage.setItem('bsr_sc', sc); }catch(e){} }
+  return sc;
+})();
+window.scUrl = function(u){
+  if (!u) return u;
+  if (/[?&]sharecode=/.test(u)) return u;
+  if (!window.__SC) return u;
+  var hash = '', i = u.indexOf('#');
+  if (i >= 0){ hash = u.slice(i); u = u.slice(0, i); }
+  return u + (u.indexOf('?') < 0 ? '?' : '&') + 'sharecode=' + encodeURIComponent(window.__SC) + hash;
+};
+
+/* ---------- 后端连接（v2.26）：与 index.html 同款 —— 自定义后端地址 + 令牌会话 ---------- */
+window.__API_BASE = (function(){
+  var b = '';
+  try{ b = (localStorage.getItem('bsr_api') || '').trim(); }catch(e){ b = ''; }
+  if (!b){ try{ b = (sessionStorage.getItem('bsr_api') || '').trim(); }catch(e){ b = ''; } }
+  return b.replace(/\/+$/, '');
+})();
+window.API = function(p){ return window.__API_BASE + p; };
+window.bsrFetch = function(p, opts){
+  opts = opts || {};
+  if (window.__API_BASE){
+    opts.credentials = 'include';
+    opts.headers = Object.assign({}, opts.headers || {});
+    var tok = '';
+    try{ tok = localStorage.getItem('bsr_tok') || sessionStorage.getItem('bsr_tok') || ''; }catch(e){}
+    if (tok) opts.headers['X-Bsr-Token'] = tok;
+  }
+  return fetch(window.API(p), opts);
+};
+window.saveApi = function(base){
+  base = String(base || '').trim().replace(/\/+$/, '');
+  if (base && !/^https?:\/\//i.test(base)) return '地址需以 http:// 或 https:// 开头';
+  window.__API_BASE = base;
+  try{ localStorage.setItem('bsr_api', base); localStorage.removeItem('bsr_tok'); }catch(e){}
+  try{ sessionStorage.setItem('bsr_api', base); sessionStorage.removeItem('bsr_tok'); }catch(e){}
+  return '';
+};
+window.saveTok = function(tok){
+  try{ localStorage.setItem('bsr_tok', String(tok || '')); }catch(e){}
+  try{ sessionStorage.setItem('bsr_tok', String(tok || '')); }catch(e){}
+};
+/* 页内所有指向本站 .html 的链接自动补分享码 */
+document.addEventListener('DOMContentLoaded', function(){
+  var as = document.querySelectorAll('a[href$=".html"], a[href*=".html?"]');
+  for (var i = 0; i < as.length; i++){
+    var h = as[i].getAttribute('href');
+    if (h && h.indexOf('://') < 0) as[i].setAttribute('href', window.scUrl(h));
+  }
+});
+/* ============================================================
+   数据：与队员端 prototype/index.html v2.8 完全同口径（快照）
+   修改任一侧数据后请同步另一侧，正式版由服务端统一供数
+   ============================================================ */
+const CASE_TODAY = '2026-10-30';
+
+const PROJ = [
+  { id:'P01', nm:'队员能力提升培训', s:'2026-10-26', e:'2026-11-06', st:'进行中' },
+  { id:'P02', nm:'装备物资盘点交接', s:'2026-10-26', e:'2026-11-13', st:'进行中' }
+];
+
+const TASKS = [
+  { id:'K01', pid:'P01', nm:'确定课程主题', who:'模拟队员甲', due:'2026-10-27', pri:'高', st:'已完成', upd:'2026-10-27T17:00:00+08:00' },
+  { id:'K02', pid:'P01', nm:'整理参训需求', who:'模拟队员乙', due:'2026-10-30', pri:'高', st:'进行中', upd:'2026-10-29T18:00:00+08:00' },
+  { id:'K03', pid:'P01', nm:'收集课前案例', who:'模拟队员丙', due:'2026-10-30', pri:'中', st:'进行中', upd:'2026-10-29T15:00:00+08:00' },
+  { id:'K04', pid:'P01', nm:'草拟课前通知', who:'模拟队员甲', due:'2026-10-29', pri:'中', st:'已完成', upd:'2026-10-29T17:00:00+08:00' },
+  { id:'K05', pid:'P01', nm:'确认教室设备', who:'', due:'', pri:'高', st:'待确认', upd:'2026-10-29T16:00:00+08:00' },
+  { id:'K06', pid:'P02', nm:'整理物资档案', who:'模拟队员丁', due:'2026-10-28', pri:'中', st:'已完成', upd:'2026-10-28T17:00:00+08:00' },
+  { id:'K07', pid:'P02', nm:'核对物资借还记录', who:'模拟队员乙', due:'2026-11-02', pri:'中', st:'进行中', upd:'2026-10-30T10:00:00+08:00' },
+  { id:'K08', pid:'P02', nm:'拟定盘点交接表', who:'模拟队员丙', due:'2026-11-03', pri:'低', st:'待开始', upd:'2026-10-30T11:00:00+08:00' }
+];
+
+const MATS = [
+  { id:'M01', nm:'头灯', cat:'训练装备', qty:8, unit:'个', st:'已登记完好', loc:'A01', who:'模拟队员甲', date:'2026-10-29' },
+  { id:'M02', nm:'头盔', cat:'训练装备', qty:8, unit:'顶', st:'已登记完好', loc:'A01', who:'模拟队员甲', date:'2026-10-29' },
+  { id:'M03', nm:'对讲机', cat:'通信器材', qty:6, unit:'台', st:'已登记完好', loc:'B01', who:'模拟队员乙', date:'2026-10-30' },
+  { id:'M04', nm:'急救包', cat:'教学物资', qty:4, unit:'套', st:'待检', loc:'C01', who:'模拟队员丙', date:'2026-10-29' },
+  { id:'M05', nm:'反光背心', cat:'活动物资', qty:12, unit:'件', st:'已登记完好', loc:'A02', who:'模拟队员甲', date:'2026-10-29' },
+  { id:'M06', nm:'充电器', cat:'通信器材', qty:3, unit:'个', st:'已登记完好', loc:'B01', who:'模拟队员乙', date:'2026-10-29' },
+  { id:'M07', nm:'绳包', cat:'训练装备', qty:2, unit:'套', st:'待检', loc:'A03', who:'', date:'2026-10-29' },
+  { id:'M08', nm:'折叠桌', cat:'活动物资', qty:2, unit:'张', st:'已登记完好', loc:'D01', who:'模拟队员丁', date:'2026-10-29' },
+  { id:'M09', nm:'指示牌', cat:'活动物资', qty:4, unit:'个', st:'已登记完好', loc:'D01', who:'模拟队员丁', date:'2026-10-29' },
+  { id:'M10', nm:'笔记本电脑', cat:'教学设备', qty:3, unit:'台', st:'已登记完好', loc:'E01', who:'模拟队员乙', date:'2026-10-29' }
+];
+
+const B2_ROWS = [
+  { id:'M03', nm:'对讲机', cat:'通信器材', qty:5, unit:'台', st:'已登记完好', loc:'B01', who:'模拟队员乙', date:'2026-10-31' },
+  { id:'M11', nm:'应急照明灯', cat:'训练装备', qty:1, unit:'套', st:'已登记完好', loc:'A03', who:'模拟队员甲', date:'2026-10-31' }
+];
+
+const KB = [
+  { id:'KB01', v:'v1', nm:'培训筹备检查', cat:'培训管理', st:'当前有效', date:'2026-10-28', pid:'P01',
+    body:'培训前明确对象、目标、电脑与账号准备、练习材料和验收方式。记录实际签到与完成情况。未发生的满意度不能写成实测结果。' },
+  { id:'KB02', v:'v1', nm:'物资借还登记', cat:'物资管理', st:'历史', date:'2026-10-28', pid:'P02',
+    body:'旧版模拟规则：借还记录填写物资ID、借用人和日期。本版本仅保留历史，默认使用当前有效版本。' },
+  { id:'KB02', v:'v2', nm:'物资借还登记', cat:'物资管理', st:'当前有效', date:'2026-10-30', pid:'P02',
+    body:'先登记，再交接。每笔写物资ID、借用人代号、数量、单位、关联活动、借出日期、计划归还日期、实际归还日期和归还状态；缺失项标待确认。归还数量与完好情况分开记录，待检不能自动标为可用。' },
+  { id:'KB03', v:'v1', nm:'队员信息整理', cat:'队务管理', st:'当前有效', date:'2026-10-28', pid:'P01',
+    body:'演示使用虚构队员代号，不使用真实电话和身份信息。按队员ID关联培训记录，缺失资格信息标待确认，不因参与培训就推断有专业资质。' },
+  { id:'KB04', v:'v1', nm:'周报事实核对', cat:'复盘与报告', st:'当前有效', date:'2026-10-28', pid:'',
+    body:'周报分已完成、进行中、待确认和下一步建议。每个事实附日志或任务来源。草稿拟好不等于通知发送，档案目录完成不等于实物盘点完成。' },
+  { id:'KB05', v:'v1', nm:'活动资料归档', cat:'资料归档', st:'当前有效', date:'2026-10-28', pid:'P02',
+    body:'按活动ID关联通知草稿、签到、照片说明、任务、物资记录和复盘。保留文件版本、生成日期与负责人，未获确认的信息不自动写入正式结论。' },
+  { id:'KB06', v:'v1', nm:'AI任务交接规则', cat:'AI使用', st:'当前有效', date:'2026-10-28', pid:'',
+    body:'只选择本次所需材料，生成唯一任务包ID；保留知识版本和事实来源。WorkBuddy实际处理后导回校验，人工确认后采纳。资料不足标待补充，界面不可展示虚假处理进度。' }
+];
+
+const DOCS = [
+  { id:'SP18-EN', nm:'Sphere 手册 2018 英文版', file:'ENG_Sphere_2018.pdf', pages:458, ocr:'待 OCR' },
+  { id:'SP18-ZH', nm:'环球计划 2018 中文版', file:'环球计划2018_中文.pdf', pages:453, ocr:'待 OCR' },
+  { id:'CHS24-EN', nm:'ENG_CHS_2024.pdf', file:'ENG_CHS_2024.pdf', pages:20, ocr:'待 OCR' },
+  { id:'SP18-JSON', nm:'双语结构化 v2', file:'sphere_zh_en_v2.json', pages:0, ocr:'已结构化' }
+];
+
+const LOGS = [
+  { id:'LOG01', date:'2026-10-27', pid:'P01', tid:'K01', txt:'已确定三类课程主题', ev:'RES01', st:'已完成' },
+  { id:'LOG02', date:'2026-10-28', pid:'P02', tid:'K06', txt:'完成物资档案目录，尚未完成实物核对', ev:'RES03', st:'已完成' },
+  { id:'LOG03', date:'2026-10-29', pid:'P01', tid:'K02', txt:'已收集部分参训需求，仍待补充', ev:'RES01', st:'进行中' },
+  { id:'LOG04', date:'2026-10-29', pid:'P01', tid:'K04', txt:'已形成课前通知草稿，尚未发送', ev:'RES02', st:'已完成' },
+  { id:'LOG05', date:'2026-10-30', pid:'P02', tid:'K07', txt:'借还记录校对进行中，部分信息待补', ev:'RES04', st:'进行中' },
+  { id:'LOG06', date:'2026-10-30', pid:'P01', tid:'K05', txt:'教室设备负责人和检查日期尚未确认', ev:'RES02', st:'待确认' }
+];
+
+const DAILY = [
+  { id:'D1026', date:'2026-10-26', st:'已发送', items:'两个项目立项', src:'K01' },
+  { id:'D1027', date:'2026-10-27', st:'已发送', items:'课程主题确定', src:'LOG01 / K01' },
+  { id:'D1028', date:'2026-10-28', st:'已发送', items:'物资档案目录整理', src:'LOG02 / K06' },
+  { id:'D1029', date:'2026-10-29', st:'已发送', items:'课前通知拟制、参训需求收集', src:'LOG04 / LOG03' },
+  { id:'D1030', date:'2026-10-30', st:'已发送', items:'物资借还记录校对', src:'LOG05 / LOG06' },
+  { id:'D1101', date:'（草稿）', st:'草稿', items:'收集课前案例（进行中）、拟定盘点交接表（待开始）', src:'K03 / K08 / K05' }
+];
+
+const MEMBERS = [
+  { member_id:'V001', name:'模拟队员 01', role:'队务', train:'知识检索', device:'自带电脑' },
+  { member_id:'V002', name:'模拟队员 02', role:'队务', train:'表格分析', device:'自带电脑' },
+  { member_id:'V003', name:'模拟队员 03', role:'队务', train:'任务整理', device:'自带电脑' },
+  { member_id:'V004', name:'模拟队员 04', role:'培训', train:'知识检索', device:'自带电脑' },
+  { member_id:'V005', name:'模拟队员 05', role:'培训', train:'表格分析', device:'自带电脑' },
+  { member_id:'V006', name:'模拟队员 06', role:'培训', train:'任务整理', device:'自带电脑' },
+  { member_id:'V007', name:'模拟队员 07', role:'物资', train:'知识检索', device:'自带电脑' },
+  { member_id:'V008', name:'模拟队员 08', role:'物资', train:'表格分析', device:'自带电脑' },
+  { member_id:'V009', name:'模拟队员 09', role:'物资', train:'任务整理', device:'自带电脑' },
+  { member_id:'V010', name:'模拟队员 10', role:'活动', train:'知识检索', device:'自带电脑' },
+  { member_id:'V011', name:'模拟队员 11', role:'活动', train:'表格分析', device:'自带电脑' },
+  { member_id:'V012', name:'模拟队员 12', role:'活动', train:'任务整理', device:'待确认' }
+];
+
+const BATCHES = [
+  { id:'B1', nm:'D1 物资台账初始导入', at:'2026-10-29 18:20', rows:11, add:10, upd:0,
+    note:'原始 11 行 / 10 个物资 ID；M03 两行按 updated_at 取 2026-10-30 11:00 的 6 台（旧行 5 台留档）' },
+  { id:'B2', nm:'D2 盘点核对追加批次（组内自造，验收 M-T04）', at:'（未导入）', rows:2, add:1, upd:1,
+    note:'实物盘点：M03 由 6 台改为 5 台（少 1 台）；新增 M11 应急照明灯 1 套（均凭 updated_at 取最新）' }
+];
+
+const CHANGES = [
+  { id:'M03', f:'数量', a:'5 台', b:'6 台', at:'2026-10-30 11:00', why:'B1 同批次两行，按 updated_at 取最新', bt:'B1', rv:'已复核' },
+  { id:'M03', f:'数量', a:'6 台', b:'5 台', at:'2026-10-31 09:00', why:'B2 实物盘点核对，实存少 1 台', bt:'B2', rv:'待复核' },
+  { id:'M11', f:'新增', a:'—', b:'1 套', at:'2026-10-31 09:10', why:'B2 新增应急照明灯，库位 A03', bt:'B2', rv:'待复核' }
+];
+
+const AREAS = ['工作总览','任务中心','项目管理','知识库','物资台账','工作日志 / 日报','AI 整理与周报','数据导入','设置与备份'];
+const REVIEWS = [
+  { id:'KB-T01', t:'导入 7 个知识版本' }, { id:'KB-T02', t:'搜「先登记」' }, { id:'KB-T03', t:'打开命中项' },
+  { id:'KB-T04', t:'查没有提供的规则' }, { id:'KB-T05', t:'选知识条目交 WorkBuddy' }, { id:'KB-T06', t:'导入更高版本知识' },
+  { id:'M-T01', t:'重复导入初始物资' }, { id:'M-T02', t:'筛选待检' }, { id:'M-T03', t:'查看责任人缺失' }, { id:'M-T04', t:'追加更新物资' }
+];
+const CASES_U = ['U01 新增/编辑/删除任务','U02 跨页面查看同一任务','U03 重复导入源任务','U04 缺失字段不猜补','U05 停止后重启',
+  'U06 备份与隔离恢复','U07 选材生成任务包','U08 WorkBuddy 实际执行','U09 导入不存在来源 ID','U10 人工确认后采纳',
+  'U11 清理样例后重开','U12 追加更新并重新周报'];
+
+/* ============================================================
+   状态与工具
+   ============================================================ */
+const A = { view:'dash', tf:{ pid:'', st:'' }, mf:{ st:'', cat:'' }, b2done:false, notes:{}, hist:[],
+            tfq:'',
+            /* v2.39 我的中心：当前登录身份（enter() 时写入；演示模式为本地会话） */
+            me:{ id:'admin', name:'管理员', role:'队长 / 队务管理员', srv:false, at:Date.now(), exp:0 } };
+
+/* v2.42 任务发布 → 团队铃铛推送：顶层键 NOTIF，随服务端 / 演示双通道同步到队员端 */
+let NOTIF = [];
+function pushTaskNotify(kind, t, extra){
+  NOTIF.unshift({ id:'N' + Date.now(), kind:kind, tid:t.id, nm:t.nm, who:t.who || '',
+    pri:t.pri || '中', due:t.due || '', extra:extra || '',
+    from:(A.me && A.me.name) || '管理员',
+    at:new Date().toISOString().slice(0, 16).replace('T', ' '), read:false });
+  if (NOTIF.length > 50) NOTIF.length = 50;
+}
+
+/* v2.43 发布审核队列：新建任务先进 TASK_Q 待审，队长「通过」后才进 TASKS 并推铃铛；
+   驳回则不抵达队员端。审核通过前队员端完全看不到该任务。 */
+let TASK_Q = [];
+function qBtns(item){
+  return '<button class="btn p" style="margin-right:6px" data-act="qok" data-arg="' + item.qid + '">通过并推送</button>' +
+    '<button class="btn" data-act="qno" data-arg="' + item.qid + '">驳回</button>';
+}
+function reviewCard(){
+  if (!TASK_Q.length) return '';
+  return '<div class="card" style="margin-top:12px;border-left:4px solid #F08A24">' +
+    '<div class="hd"><b>待审核任务（' + TASK_Q.length + '）</b><span style="color:#B25A0A">通过后才进入任务列表并推送队员铃铛</span></div>' +
+    '<div class="bd" style="padding:4px 14px 10px">' +
+      TASK_Q.map(function(item){
+        return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid #EDF1F7">' +
+          '<div style="min-width:0;flex:1"><b style="font-size:13px">' + esc(item.nm) + '</b> <span class="mono" style="color:#8598AE">' + esc(item.id) + '</span>' +
+            '<div style="font-size:11.6px;color:#5B7392;margin-top:2px">' +
+              esc(projNm(item.pid)) + ' · ' + (item.who ? '负责人 ' + esc(item.who) : '<span style="color:#BE2F3D">未指派</span>') +
+              (item.due ? ' · 截止 ' + esc(item.due) : '') + ' · 优先级 ' + esc(item.pri) +
+              ' · <span style="color:#B25A0A">' + esc(item.at) + ' 提交</span></div></div>' +
+          '<div style="flex:none">' + qBtns(item) + '</div></div>';
+      }).join('') +
+      '<div style="font-size:11.4px;color:#7C90A9;padding-top:7px">审核留痕记入「我的中心 → 操作留痕」。驳回的任务不会出现在队员端任何位置。</div>' +
+    '</div></div>';
+}
+
+/* v2.40 队员角色指派（管理端写下 → 队员端登录时读回）：独立顶层键，不与队员端 S 抢写 */
+let COACH_ROLES = {};
+const ROLE_NAMES = ['现场指挥','安全官','医疗官','后勤官','信息官','队员'];
+
+/* ============================================================
+   指挥台（v2.40）：人员安全 / 任务进度 / 风险 / 速报 / 物资余量 一屏
+   ============================================================ */
+function opsState(){
+  let o = window.__OPS_ST;
+  if (!o){
+    try{
+      const raw = localStorage.getItem('bsr_demo_state');
+      if (raw){ const st = JSON.parse(raw); if (st && st.S && st.S.emg) o = st.S.emg; }
+    }catch(e){}
+  }
+  return o || {};
+}
+function vCmd(){
+  const o = opsState();
+  const safe = o.safe || {};
+  const keys = Object.keys(safe);
+  const rep = (o.rep || []).slice().reverse();
+  const risk = (o.risk || []).slice().reverse();
+  const warn = (o.warn || []).slice(-1)[0];
+  const mv = (o.mv || []).slice().reverse();
+  const asmt = (o.asmt || []).slice().reverse();
+  const hz = (o.hz || []).filter(h => h.st !== '已整改');
+
+  const phase = s => s.leave ? ['已撤离','p-mute'] : (s.arr ? ['在场','p-ok'] : (s.out ? ['在途','p-wait'] : ['未签到','p-mute']));
+  const outN = keys.filter(k => safe[k].out && !safe[k].arr).length;
+  const inN  = keys.filter(k => safe[k].arr && !safe[k].leave).length;
+  const backN = keys.filter(k => safe[k].leave).length;
+
+  const kpi = (v, l, tone) => '<div style="flex:1;background:#fff;border:.5px solid #E6EEF8;border-radius:11px;padding:11px 8px;text-align:center">' +
+    '<b style="display:block;font-size:19px;font-weight:700;line-height:1.2;color:' +
+      (tone === 'bad' ? '#BE2F3D' : (tone === 'warn' ? '#A75B07' : (v ? '#0C1B2E' : '#B7C4D4'))) + '">' + v + '</b>' +
+    '<span style="display:block;font-size:9.6px;color:#93A3B6;margin-top:3px">' + l + '</span></div>';
+
+  const prog = ['待开始','进行中','待确认','已完成'].map(st => ({
+    st, n: TASKS.filter(t => t.st === st).length
+  }));
+  const totT = TASKS.length || 1;
+
+  const lowMat = MATS.filter(m => (m.st === '待检') || m.qty === 0).slice(0, 5);
+
+  const head = '<div class="card"><div class="hd"><b>现场态势</b>' +
+    '<span class="r">' + (warn ? ('当前预警：' + warn.lv + ' · ' + warn.type + ' · ' + warn.area) : '无生效预警') + '</span></div>' +
+    '<div class="bd">' +
+    '<div style="display:flex;gap:8px">' + kpi(keys.length, '已签到', keys.length) + kpi(inN, '在场', inN) +
+      kpi(outN, '在途', outN) + kpi(backN, '已撤离', backN) +
+      kpi((o.rep || []).length, '速报', (o.rep || []).length) + kpi(hz.length, '待整改', hz.length ? 'warn' : '') + '</div>' +
+    '</div></div>';
+
+  const safety = '<div class="card" style="margin-top:12px"><div class="hd"><b>人员安全状态</b>' +
+    '<span class="r">三签到 · 报平安 · 险情</span></div><div class="bd">' +
+    (keys.length ? '<table class="tbl"><thead><tr><th>队员号</th><th>阶段</th><th>报平安</th><th>行前简报</th></tr></thead><tbody>' +
+      keys.map(k => {
+        const s = safe[k] || {}; const p = phase(s);
+        const briefN = Object.keys(s.brief || {}).length;
+        return '<tr><td class="mono">' + k + '</td>' +
+          '<td><span class="pill ' + (p[1] || 'p-mute') + '">' + p[0] + '</span></td>' +
+          '<td>' + (s.safe ? s.safe.at.slice(11) + (s.safe.note ? ' · ' + s.safe.note : '') : '—') + '</td>' +
+          '<td>' + briefN + ' / 6</td></tr>';
+      }).join('') + '</tbody></table>'
+      : '<div class="note" style="margin:0">还没有队员签到。人员安全闭环的第一格是「出发签到」。</div>') +
+    '</div></div>';
+
+  const taskCard = '<div class="card" style="margin-top:12px"><div class="hd"><b>任务进度</b>' +
+    '<span class="r">' + TASKS.length + ' 条</span></div><div class="bd">' +
+    prog.map(p => '<div style="display:flex;align-items:center;gap:10px;padding:5px 0">' +
+      '<span style="width:62px;font-size:11.6px;color:#3C5069">' + p.st + '</span>' +
+      '<span style="flex:1;height:8px;background:#EEF3FA;border-radius:4px;overflow:hidden">' +
+        '<i style="display:block;height:100%;width:' + (p.n / totT * 100) + '%;background:#1B6BF2"></i></span>' +
+      '<span class="mono" style="width:30px;text-align:right;font-size:11.6px">' + p.n + '</span></div>').join('') +
+    '</div></div>';
+
+  const riskCard = '<div class="card" style="margin-top:12px"><div class="hd"><b>险情与速报</b>' +
+    '<span class="r">' + risk.length + ' 条险情 / ' + rep.length + ' 条速报</span></div><div class="bd">' +
+    (risk.concat(rep.map(r => ({ at: r.at, lv: '速报', type: r.type, loc: r.area,
+      txt: '受灾 ' + (r.pop || 0) + ' 人；死 ' + (r.d || 0) + ' / 伤 ' + (r.i || 0) + ' / 失踪 ' + (r.m || 0) })))
+      .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6)
+      .map(x => '<div style="padding:7px 0;border-bottom:.5px solid #F1F5FA;font-size:11.8px;line-height:1.6">' +
+        '<span class="pill ' + (x.lv === '危及生命' || x.lv === '紧急' ? 'p-bad' : (x.lv === '速报' ? 'p-run' : 'p-mute')) + '">' +
+        x.lv + '</span> ' + x.type + ' · ' + x.loc +
+        '<span style="display:block;color:#6B7E95;font-size:11px">' + x.txt + '</span>' +
+        '<span class="mono" style="display:block;color:#93A3B6;font-size:10px">' + x.at + '</span></div>').join('')
+      || '<div class="note" style="margin:0">没有险情与速报。</div>') +
+    '</div></div>';
+
+  const matCard = '<div class="card" style="margin-top:12px"><div class="hd"><b>物资余量与预警</b>' +
+    '<span class="r">' + mv.length + ' 笔流水</span></div><div class="bd">' +
+    (lowMat.length ? lowMat.map(m => '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:.5px solid #F1F5FA;font-size:11.8px">' +
+      '<span class="mono" style="width:52px">' + m.id + '</span><span style="flex:1">' + m.nm + '</span>' +
+      '<span class="mono">' + m.qty + m.unit + '</span>' +
+      '<span class="pill ' + (m.qty === 0 ? 'p-bad' : 'p-wait') + '">' + (m.qty === 0 ? '无库存' : m.st) + '</span></div>').join('')
+      : '<div class="note" style="margin:0">没有待检或零库存物资。</div>') +
+    (mv.length ? '<div style="margin-top:8px;font-size:11px;color:#3C5069">最近流水：' +
+      mv.slice(0, 3).map(v => v.kind + ' ' + v.qty + ' · ' + v.at.slice(5)).join('　') + '</div>' : '') +
+    '</div></div>';
+
+  const roleCard = '<div class="card" style="margin-top:12px"><div class="hd"><b>角色与权限</b>' +
+    '<span class="r">指派后队员端按权限显隐入口</span></div><div class="bd">' +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">' +
+    MEMBERS.slice(0, 12).map(m => {
+      const cur = COACH_ROLES[m.member_id] || '队员';
+      return '<div style="display:flex;align-items:center;gap:7px;border:.5px solid #E6EEF8;border-radius:9px;padding:6px 9px">' +
+        '<span style="flex:1;font-size:11.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + m.name + '</span>' +
+        '<select data-crole="' + m.member_id + '" style="border:.5px solid #D6E0EA;border-radius:7px;padding:3px 5px;font:11px inherit;background:#fff">' +
+        ROLE_NAMES.map(r => '<option' + (r === cur ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></div>';
+    }).join('') + '</div>' +
+    '<div class="note" style="margin:10px 0 0">角色不是头衔：<b>现场指挥</b>可全模块；<b>安全官</b>管风险与简报；' +
+      '<b>医疗官</b>管伤员与卫生；<b>后勤官</b>管物资；<b>信息官</b>管上报归档；<b>队员</b>只做执行与自身安全。</div>' +
+    '</div></div>';
+
+  return head + safety + taskCard + riskCard + matCard + roleCard;
+}
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+  });
+}
+function stPill(st){
+  const m = { '已完成':'p-ok','已登记完好':'p-ok','已发送':'p-ok','当前有效':'p-ok','已复核':'p-ok','已结构化':'p-ok',
+    '进行中':'p-run','待 OCR':'p-wait','待检':'p-bad','待确认':'p-bad','待复核':'p-wait','待开始':'p-mute','草稿':'p-wait','历史':'p-mute' };
+  return '<span class="pill ' + (m[st] || 'p-mute') + '">' + esc(st) + '</span>';
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function logAdmin(txt){
+  A.hist.unshift({ at: nowHM(), txt: txt });
+  A.hist = A.hist.slice(0, 12);
+}
+function nowHM(){ const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function fmtUpd(u){ return u ? u.slice(5, 16).replace('T', ' ') : '—'; }
+function projNm(pid){ const p = PROJ.filter(x => x.id === pid)[0]; return p ? p.id + ' ' + p.nm : pid || '—'; }
+
+/* ---------- 弹层 ---------- */
+function openModal(html){
+  document.getElementById('modal').innerHTML = html;
+  document.getElementById('mask').classList.add('on');
+}
+function closeModal(){ document.getElementById('mask').classList.remove('on'); }
+function confirmBox(title, msg, act, arg){
+  openModal('<h3>' + esc(title) + '</h3><div style="font-size:13px;line-height:1.8;color:#3C5069">' + msg + '</div>' +
+    '<div class="mbtns"><button class="btn" data-act="closemodal">取消</button>' +
+    '<button class="btn p" data-act="' + act + '" data-arg="' + esc(arg || '') + '">确认</button></div>');
+}
+
+/* ---------- CSV / JSON 导出 ---------- */
+function dlFile(name, text, mime){
+  const blob = new Blob(['\ufeff' + text], { type: mime || 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+/* CSV 公式注入防护：单元格以 = + - @ Tab CR 开头时前置单引号，Excel/Numbers 当文本处理 */
+function csvCell(v){
+  let c = String(v == null ? '' : v);
+  if (/^[=+@\t\r]|^-/.test(c)) c = "'" + c;
+  return '"' + c.replace(/"/g, '""') + '"';
+}
+function csvOf(head, rows){
+  return [head].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+function exportTasks(){
+  dlFile('任务导出_' + CASE_TODAY + '.csv',
+    csvOf(['task_id','project_id','标题','负责人','截止日期','优先级','状态','updated_at'],
+      TASKS.map(t => [t.id, t.pid, t.nm, t.who || '（待指派）', t.due || '（待确认）', t.pri, t.st, t.upd])));
+  logAdmin('导出任务 CSV（' + TASKS.length + ' 条）'); toast('任务 CSV 已导出');
+}
+function exportMats(){
+  dlFile('物资台账导出_' + CASE_TODAY + '.csv',
+    csvOf(['material_id','名称','类别','数量','单位','状态','库位','责任人','盘点日期'],
+      MATS.map(m => [m.id, m.nm, m.cat, m.qty, m.unit, m.st, m.loc, m.who || '（待确认）', m.date])));
+  logAdmin('导出物资 CSV（' + MATS.length + ' 条）'); toast('物资 CSV 已导出');
+}
+function exportMembers(){
+  dlFile('队员名册导出.csv',
+    csvOf(['member_id','姓名代号','队务角色','培训意向','设备准备'],
+      MEMBERS.map(m => [m.member_id, m.name, m.role, m.train, m.device])));
+  logAdmin('导出名册 CSV（' + MEMBERS.length + ' 条）'); toast('名册 CSV 已导出');
+}
+function exportLogs(){
+  dlFile('工作日志导出.csv',
+    csvOf(['log_id','日期','项目','关联任务','工作内容','证据','状态'],
+      LOGS.map(l => [l.id, l.date, l.pid, l.tid, l.txt, l.ev, l.st])));
+  logAdmin('导出日志 CSV（' + LOGS.length + ' 条）'); toast('日志 CSV 已导出');
+}
+function exportAll(){
+  dlFile('工作台全量备份_' + CASE_TODAY + '.json', JSON.stringify({
+    exported_at: nowHM(), case_today: CASE_TODAY, b2done: A.b2done,
+    proj: PROJ, tasks: TASKS, mats: MATS, kb: KB, docs: DOCS, logs: LOGS, daily: DAILY,
+    members: MEMBERS, batches: BATCHES, changes: CHANGES, admin_notes: A.notes, admin_ops: A.hist
+  }, null, 2), 'application/json;charset=utf-8');
+  logAdmin('导出全量 JSON 备份'); toast('全量 JSON 备份已导出');
+}
+
+/* ============================================================
+   视图
+   ============================================================ */
+const VIEWS = {
+  dash:  { nm:'总览',     f:vDash  },
+  cmd:   { nm:'指挥台',   f:vCmd   },
+  team:  { nm:'队员管理', f:vTeam  },
+  task:  { nm:'任务管理', f:vTask  },
+  mat:   { nm:'物资台账', f:vMat   },
+  kb:    { nm:'知识库',   f:vKB    },
+  daily: { nm:'日报审核', f:vDaily },
+  review:{ nm:'验收进度', f:vReview},
+  exp:   { nm:'数据导出', f:vExp   },
+  sys:   { nm:'服务端设置', f:vSys },
+  me:    { nm:'我的中心', f:vMe    }
+};
+
+function vDash(){
+  const done = TASKS.filter(t => t.st === '已完成').length;
+  const run  = TASKS.filter(t => t.st === '进行中').length;
+  const wait = TASKS.filter(t => t.st === '待开始' || t.st === '待确认').length;
+  const dueSoon = TASKS.filter(t => t.due && t.due <= CASE_TODAY && t.st !== '已完成').length;
+  const pending = MATS.filter(m => m.st === '待检');
+  const pendRev = CHANGES.filter(c => c.rv === '待复核');
+  const draft = DAILY.filter(d => d.st === '草稿');
+  const noWho = TASKS.filter(t => !t.who);
+
+  const risks = [];
+  if (noWho.length) risks.push({ c:'#BE2F3D', tx:'<b>' + noWho.map(t => esc(t.id)).join('、') + '</b> 负责人与日期为空（口径要求保持待确认，不猜补）',
+    sm:'管理端可直接指派，指派后会写变更留痕', act:'<button class="btn p" data-act="goto" data-arg="task">去指派</button>' });
+  if (pending.length) risks.push({ c:'#D9483C', tx:'<b>' + pending.map(m => esc(m.id) + ' ' + esc(m.nm)).join('、') + '</b> 处于待检状态，不计入可借数量',
+    sm:'转「已登记完好」前须完成专业检查并记录检查人（队员端操作）', act:'' });
+  if (pendRev.length) risks.push({ c:'#9A6206', tx:'<b>' + pendRev.length + ' 条物资变更待复核</b>（' + pendRev.map(c => esc(c.id) + ' ' + esc(c.f)).join('、') + '）',
+    sm:'B2 批次带来的变更，需管理端逐条确认', act:'<button class="btn" data-act="goto" data-arg="mat">去复核</button>' });
+  if (draft.length) risks.push({ c:'#9A6206', tx:'<b>' + draft.map(d => d.id).join('、') + ' 日报仍是草稿</b>，尚未发送',
+    sm:'草稿不等于已发送（KB04 口径），可留言提醒队员', act:'<button class="btn" data-act="goto" data-arg="daily">去查看</button>' });
+  if (dueSoon.length) risks.push({ c:'#1B6BF2', tx:'<b>' + dueSoon + ' 条任务今日到期</b>且未完成',
+    sm:TASKS.filter(t => t.due && t.due <= CASE_TODAY && t.st !== '已完成').map(t => esc(t.id) + ' ' + esc(t.nm)).join('；'), act:'' });
+
+  const tl = [];
+  CHANGES.forEach(c => tl.push({ at:c.at, tx:'<span class="mono">' + c.id + '</span> ' + c.f + ' ' + esc(c.a) + ' → ' + esc(c.b) + '　' + stPill(c.rv) }));
+  LOGS.slice().reverse().slice(0, 4).forEach(l => tl.push({ at:l.date, tx:'<span class="mono">' + l.id + '</span> ' + esc(l.txt) }));
+
+  return '<div class="cards">' +
+    '<div class="stat"><b>' + TASKS.length + '</b><div class="l">任务 · 8 条口径</div><div class="s">已完成 ' + done + ' · 进行中 ' + run + ' · 待启动/待确认 ' + wait + '</div></div>' +
+    '<div class="stat"><b>' + MATS.length + '</b><div class="l">物资 ID' + (A.b2done ? '（B2 已导入）' : '（B1 批次）') + '</div><div class="s">待检 ' + pending.length + ' 条 · 变更待复核 ' + pendRev.length + ' 条</div></div>' +
+    '<div class="stat"><b>6 / 7</b><div class="l">知识条目 / 版本</div><div class="s">待 OCR 资料 ' + DOCS.filter(d => d.ocr === '待 OCR').length + ' 份</div></div>' +
+    '<div class="stat"><b>' + MEMBERS.length + '</b><div class="l">在册队员</div><div class="s">设备待确认 ' + MEMBERS.filter(m => m.device === '待确认').length + ' 人 · 日报草稿 ' + draft.length + ' 份</div></div>' +
+  '</div>' +
+  '<div class="card"><div class="hd"><b>需要处理的事</b><span class="r">按紧急度排列 · 数据为 ' + CASE_TODAY + ' 口径</span></div><div class="bd">' +
+    (risks.length ? risks.map(r =>
+      '<div class="risk"><span class="dot" style="background:' + r.c + '"></span><div class="tx">' + r.tx + '<small>' + r.sm + '</small></div>' + r.act + '</div>').join('')
+      : '<div style="font-size:12.8px;color:#5B7392;padding:6px 0">暂无待处理事项</div>') +
+  '</div></div>' +
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">' +
+    '<div class="card"><div class="hd"><b>项目进度</b></div><div class="bd">' + PROJ.map(p => {
+      const ts = TASKS.filter(t => t.pid === p.id);
+      const d = ts.filter(t => t.st === '已完成').length;
+      const pct = ts.length ? Math.round(d * 100 / ts.length) : 0;
+      return '<div style="margin-bottom:12px"><div style="display:flex;font-size:12.8px;align-items:center;gap:8px">' +
+        '<span class="mono">' + p.id + '</span><b>' + esc(p.nm) + '</b>' + stPill(p.st) +
+        '<span style="margin-left:auto;color:#5B7392;font-size:11.6px">' + p.s + ' ~ ' + p.e + '</span></div>' +
+        '<div style="height:7px;background:#EEF2F8;border-radius:4px;margin-top:7px;overflow:hidden">' +
+        '<div style="height:100%;width:' + pct + '%;background:#1B6BF2;border-radius:4px"></div></div>' +
+        '<div style="font-size:11.4px;color:#5B7392;margin-top:4px">' + d + '/' + ts.length + ' 条任务已完成 · ' + pct + '%</div></div>';
+    }).join('') + '</div></div>' +
+    '<div class="card"><div class="hd"><b>最近动态</b><span class="r">变更留痕 + 工作日志</span></div><div class="bd tl">' +
+      tl.slice(0, 8).map(x => '<div class="it"><span class="at">' + esc(x.at) + '</span><div>' + x.tx + '</div></div>').join('') +
+    '</div></div>' +
+  '</div>' +
+  (A.hist.length ? '<div class="card"><div class="hd"><b>本端操作留痕</b><span class="r">会话内，刷新复原</span></div><div class="bd tl">' +
+    A.hist.map(x => '<div class="it"><span class="at">' + esc(x.at) + '</span><div>' + esc(x.txt) + '</div></div>').join('') + '</div></div>' : '') +
+  '<div class="note">管理后台与队员端共用同一套样例数据口径：任务 9 行 → 8 条（K02 按 updated_at 取最新）、物资 B1 11 行 → 10 个 ID（M03 取 6 台）、知识 6 条目 / 7 版本。修改只在「' +
+    '任务分派 / 状态 / B2 导入 / 变更复核 / 日报备注」等管理动作上生效，正式版由服务端统一供数。</div>';
+}
+
+function vTeam(){
+  const rows = MEMBERS.map(m => {
+    const devBad = m.device !== '自带电脑';
+    return '<tr><td><span class="mono">' + m.member_id + '</span></td><td>' + esc(m.name) + '</td>' +
+      '<td>' + stPill2Role(m.role) + '</td><td>' + esc(m.train) + '</td>' +
+      '<td>' + (devBad ? '<span class="pill p-bad">待确认</span>' : '<span class="pill p-ok">自带电脑</span>') + '</td></tr>';
+  }).join('');
+  return '<div class="toolbar"><span style="font-size:12.6px;color:#5B7392">附表 7 · 02_模拟队员名册 · 共 ' + MEMBERS.length + ' 人</span><span class="sp"></span>' +
+    '<button class="btn" data-act="expmem">导出名册 CSV</button></div>' +
+  '<div class="card"><table class="tbl"><thead><tr><th>队员ID</th><th>姓名代号</th><th>队务角色</th><th>培训意向</th><th>设备准备</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div>' +
+  '<div class="note"><b>口径提示</b>：名册用「模拟队员 01～12」编号，而任务负责人历史上用「甲 / 乙 / 丙 / 丁」代号，两套代号尚未统一。' +
+    '管理端新指派的负责人一律按<b>名册编号</b>写入，历史记录不回改；正式版应统一为 member_id 关联。</div>';
+}
+function stPill2Role(r){
+  const c = { '队务':'p-run','培训':'p-ok','物资':'p-wait','活动':'p-mute' }[r] || 'p-mute';
+  return '<span class="pill ' + c + '">' + esc(r) + '</span>';
+}
+
+function vTask(){
+  const list = TASKS.filter(t =>
+    (!A.tf.pid || t.pid === A.tf.pid) && (!A.tf.st || t.st === A.tf.st) &&
+    (!A.tfq || (t.nm + t.id + (t.who || '')).indexOf(A.tfq) >= 0));
+  const rows = list.map(t => {
+    const late = t.due && t.due <= CASE_TODAY && t.st !== '已完成';
+    return '<tr><td><span class="mono">' + t.id + '</span></td>' +
+      '<td>' + esc(projNm(t.pid)) + '</td><td><b>' + esc(t.nm) + '</b></td>' +
+      '<td>' + (t.who ? esc(t.who) : '<span class="pill p-bad">待指派</span>') + '</td>' +
+      '<td>' + (t.due ? esc(t.due) + (late ? ' <span class="pill p-bad">已到期</span>' : '') : '<span class="pill p-wait">待确认</span>') + '</td>' +
+      '<td>' + esc(t.pri) + '</td><td>' + stPill(t.st) + '</td>' +
+      '<td style="color:#8598AE;font-size:11.4px">' + fmtUpd(t.upd) + '</td>' +
+      '<td style="white-space:nowrap">' +
+        (t.st !== '已完成' ? '<button class="btn" style="margin-right:6px" data-act="tdone" data-arg="' + t.id + '">标记完成</button>' : '') +
+        '<button class="btn" data-act="tedit" data-arg="' + t.id + '">编辑 / 指派</button></td></tr>';
+  }).join('');
+  return reviewCard() + '<div class="toolbar">' +
+    '<select data-act="tfpid"><option value="">全部项目</option>' + PROJ.map(p => '<option value="' + p.id + '"' + (A.tf.pid === p.id ? ' selected' : '') + '>' + p.id + ' ' + esc(p.nm) + '</option>').join('') + '</select>' +
+    '<select data-act="tfst"><option value="">全部状态</option>' + ['待开始','进行中','待确认','已完成'].map(s => '<option' + (A.tf.st === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
+    '<input placeholder="搜标题 / ID / 负责人" style="width:190px" data-act="tfq" value="' + esc(A.tfq) + '">' +
+    '<span class="sp"></span>' +
+    '<button class="btn" data-act="exptask">导出 CSV</button>' +
+    '<button class="btn p" data-act="tnew">+ 新建任务（分派）</button></div>' +
+  '<div class="card"><table class="tbl"><thead><tr><th>ID</th><th>项目</th><th>标题</th><th>负责人</th><th>截止</th><th>优先级</th><th>状态</th><th>更新于</th><th>操作</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr><td colspan="9" style="color:#5B7392">没有符合筛选条件的任务</td></tr>') + '</tbody></table>' +
+    '<div class="bd" style="font-size:11.6px;color:#5B7392;border-top:1px solid #EEF2F8">共 ' + list.length + ' / ' + TASKS.length + ' 条 · 修改会即时反映到统计与项目进度（本页内）</div></div>' +
+  '<div class="note"><b>指派规则</b>：K05 负责人与截止日期原表为空，按口径保持待确认、不猜补——但管理端可以<b>正式指派</b>：选名册队员、填截止日期，保存后写变更留痕。' +
+    '新建任务 ID 顺延（当前 K09 起），不与既有 ID 冲突。</div>';
+}
+
+function vMat(){
+  const list = MATS.filter(m =>
+    (!A.mf.st || m.st === A.mf.st) && (!A.mf.cat || m.cat === A.mf.cat));
+  const cats = [];
+  MATS.forEach(m => { if (cats.indexOf(m.cat) < 0) cats.push(m.cat); });
+  const rows = list.map(m =>
+    '<tr><td><span class="mono">' + m.id + '</span></td><td><b>' + esc(m.nm) + '</b></td><td>' + esc(m.cat) + '</td>' +
+    '<td>' + m.qty + ' ' + esc(m.unit) + '</td><td>' + stPill(m.st) + '</td><td>' + esc(m.loc) + '</td>' +
+    '<td>' + (m.who ? esc(m.who) : '<span class="pill p-wait">待确认</span>') + '</td><td>' + esc(m.date) + '</td></tr>').join('');
+  return '<div class="toolbar">' +
+    '<select data-act="mfst"><option value="">全部状态</option><option' + (A.mf.st === '待检' ? ' selected' : '') + '>待检</option><option' + (A.mf.st === '已登记完好' ? ' selected' : '') + '>已登记完好</option></select>' +
+    '<select data-act="mfcat"><option value="">全部类别</option>' + cats.map(c => '<option' + (A.mf.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+    '<span class="sp"></span>' +
+    '<button class="btn" data-act="expmat">导出 CSV</button>' +
+    (A.b2done ? '' : '<button class="btn p" data-act="b2ask">导入 B2 追加批次</button>') + '</div>' +
+  '<div class="card"><table class="tbl"><thead><tr><th>ID</th><th>名称</th><th>类别</th><th>数量</th><th>状态</th><th>库位</th><th>责任人</th><th>盘点日期</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr><td colspan="8" style="color:#5B7392">没有符合筛选条件的物资</td></tr>') + '</tbody></table>' +
+    '<div class="bd" style="font-size:11.6px;color:#5B7392;border-top:1px solid #EEF2F8">共 ' + list.length + ' / ' + MATS.length + ' 个 ID · 待检物资不计入可借数量</div></div>' +
+  '<div class="card"><div class="hd"><b>导入批次</b><span class="r">重复导入按 updated_at 跳过，不增行（C-07）</span></div><div class="bd">' +
+    BATCHES.map(b => '<div style="padding:8px 0;border-top:.5px solid #EFF3F9;font-size:12.6px;line-height:1.7">' +
+      '<span class="mono">' + b.id + '</span> <b>' + esc(b.nm) + '</b>　' + (b.at === '（未导入）' ? '<span class="pill p-wait">未导入</span>' : '') +
+      '<div style="color:#5B7392;font-size:11.6px;margin-top:3px">' + esc(b.note) + '</div></div>').join('') + '</div></div>' +
+  '<div class="card"><div class="hd"><b>变更留痕与复核</b><span class="r">' + CHANGES.filter(c => c.rv === '待复核').length + ' 条待复核</span></div><table class="tbl"><thead>' +
+    '<tr><th>物资</th><th>字段</th><th>变更前</th><th>变更后</th><th>时间</th><th>依据</th><th>批次</th><th>复核状态</th><th>操作</th></tr></thead><tbody>' +
+    CHANGES.map((c, i) => '<tr><td><span class="mono">' + c.id + '</span></td><td>' + esc(c.f) + '</td>' +
+      '<td>' + esc(c.a) + '</td><td><b>' + esc(c.b) + '</b></td><td>' + esc(c.at) + '</td>' +
+      '<td style="font-size:11.8px;color:#5B7392">' + esc(c.why) + '</td><td>' + c.bt + '</td>' +
+      '<td>' + stPill(c.rv) + '</td>' +
+      '<td>' + (c.rv === '待复核' ? '<button class="btn p" data-act="rvok" data-arg="' + i + '">复核确认</button>' : '<span style="color:#9FB4CE;font-size:11.6px">—</span>') + '</td></tr>').join('') +
+  '</tbody></table></div>';
+}
+
+function vKB(){
+  const ids = [];
+  KB.forEach(k => { if (ids.indexOf(k.id) < 0) ids.push(k.id); });
+  const blocks = ids.map(id => {
+    const vs = KB.filter(k => k.id === id);
+    return '<div style="padding:12px 0;border-top:.5px solid #EFF3F9">' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<span class="mono">' + id + '</span><b style="font-size:13px">' + esc(vs[0].nm) + '</b>' +
+        '<span class="pill p-mute">' + esc(vs[0].cat) + '</span>' +
+        (vs[0].pid ? '<span style="font-size:11.4px;color:#5B7392">关联 ' + vs[0].pid + '</span>' : '') +
+        '<span style="margin-left:auto;font-size:11.4px;color:#8598AE">' + vs.length + ' 个版本</span></div>' +
+      vs.map(v => '<div style="margin-top:7px;padding:9px 11px;background:#F7FAFD;border-radius:8px;font-size:12.2px;line-height:1.7">' +
+        '<span class="mono">' + v.id + '@' + v.v + '</span>　' + stPill(v.st) + '　<span style="color:#8598AE;font-size:11.2px">更新 ' + v.date + '</span>' +
+        '<div style="margin-top:5px;color:#3C5069">' + esc(v.body) + '</div></div>').join('') +
+    '</div>';
+  }).join('');
+  return '<div class="card"><div class="hd"><b>知识条目</b><span class="r">' + ids.length + ' 个逻辑条目 / ' + KB.length + ' 个版本文件</span></div><div class="bd" style="padding-top:2px">' + blocks + '</div></div>' +
+  '<div class="card"><div class="hd"><b>专业资料与 OCR</b><span class="r">' + DOCS.filter(d => d.ocr === '待 OCR').length + ' 份待识别</span></div><table class="tbl"><thead>' +
+    '<tr><th>资料</th><th>文件</th><th>页数</th><th>识别状态</th></tr></thead><tbody>' +
+    DOCS.map(d => '<tr><td>' + esc(d.nm) + '</td><td><span class="mono">' + esc(d.file) + '</span></td>' +
+      '<td>' + (d.pages || '—') + '</td><td>' + stPill(d.ocr) + '</td></tr>').join('') +
+  '</tbody></table>' +
+  '<div class="bd" style="font-size:11.8px;color:#5B7392;border-top:1px solid #EEF2F8">页码口径：英文版 458 页 / 中文版 453 页 / CHS24 20 页，引用前必须回核原 PDF 页码，不得互相套用。</div></div>';
+}
+
+function vDaily(){
+  return '<div class="card"><div class="hd"><b>日报一览</b><span class="r">' + DAILY.filter(d => d.st === '已发送').length + ' 已发送 · ' + DAILY.filter(d => d.st === '草稿').length + ' 草稿</span></div><div class="bd" style="padding-top:2px">' +
+    DAILY.map(d =>
+      '<div style="padding:11px 0;border-top:.5px solid #EFF3F9">' +
+        '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">' +
+          '<span class="mono">' + d.id + '</span><b style="font-size:12.8px">' + (d.st === '草稿' ? '最新一期（未发送）' : esc(d.date)) + '</b>' + stPill(d.st) +
+          '<span style="margin-left:auto;font-size:11.4px;color:#8598AE">来源 ' + esc(d.src) + '</span></div>' +
+        '<div style="font-size:12.4px;color:#3C5069;margin-top:5px;line-height:1.7">' + esc(d.items) + '</div>' +
+        (d.st === '草稿'
+          ? '<div style="margin-top:8px;display:flex;gap:8px;align-items:flex-start">' +
+            '<input placeholder="给队员留言（如：案例缺口请补齐后再发送）" style="flex:1;border:1px solid #C9D6E6;border-radius:8px;padding:7px 10px;font-size:12.4px" data-note="' + d.id + '" value="' + esc(A.notes[d.id] || '') + '">' +
+            '<button class="btn p" data-act="noted" data-arg="' + d.id + '">保存留言</button></div>' +
+            (A.notes[d.id] ? '<div style="margin-top:6px;font-size:11.8px;color:#9A6206;background:#FDF3E4;border-radius:7px;padding:6px 10px">管理员留言：' + esc(A.notes[d.id]) + '</div>' : '')
+          : (A.notes[d.id] ? '<div style="margin-top:6px;font-size:11.8px;color:#9A6206;background:#FDF3E4;border-radius:7px;padding:6px 10px">管理员留言：' + esc(A.notes[d.id]) + '</div>' : '')) +
+      '</div>').join('') +
+  '</div></div>' +
+  '<div class="note"><b>口径</b>：草稿拟好不等于已发送（KB04 / C-06）。管理端只留言提醒，不代队员点「发送」；发送动作留在队员端，避免两端状态打架。</div>';
+}
+
+function vReview(){
+  return '<div class="cards" style="grid-template-columns:repeat(3,1fr)">' +
+    '<div class="stat"><b>' + AREAS.length + '</b><div class="l">功能验收区</div><div class="s">' + AREAS.join(' · ') + '</div></div>' +
+    '<div class="stat"><b>' + REVIEWS.length + '</b><div class="l">复核用例</div><div class="s">KB-T01～T06（知识）+ M-T01～T04（物资），与台账 04 同编号</div></div>' +
+    '<div class="stat"><b>' + CASES_U.length + '</b><div class="l">任务书用例</div><div class="s">U01～U12，队员端逐条点，未测就是未测</div></div>' +
+  '</div>' +
+  '<div class="card"><div class="hd"><b>复核用例清单</b></div><table class="tbl"><thead><tr><th>编号</th><th>用例</th></tr></thead><tbody>' +
+    REVIEWS.map(r => '<tr><td><span class="mono">' + r.id + '</span></td><td>' + esc(r.t) + '</td></tr>').join('') +
+  '</tbody></table></div>' +
+  '<div class="card"><div class="hd"><b>任务书用例 U01～U12</b></div><div class="bd" style="font-size:12.6px;line-height:2.1;color:#3C5069">' +
+    CASES_U.map(u => '<span class="mono" style="margin-right:12px">' + esc(u) + '</span>').join('<br>') + '</div></div>' +
+  '<div class="note">验收进度由<b>队员端实际操作</b>产生（右侧验收栏逐区点亮），管理端只看口径与清单，不代答。虚拟队员巡检脚本 tools/virtual-member-sim.js 可复跑 118 项回归。</div>';
+}
+
+function vExp(){
+  return '<div class="card"><div class="hd"><b>导出</b><span class="r">CSV 带 BOM，Excel 直接打开不乱码</span></div><div class="bd">' +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">' +
+      '<button class="btn" data-act="exptask" style="padding:12px">任务导出（' + TASKS.length + ' 条）</button>' +
+      '<button class="btn" data-act="expmat" style="padding:12px">物资台账导出（' + MATS.length + ' 个 ID）</button>' +
+      '<button class="btn" data-act="expmem" style="padding:12px">队员名册导出（' + MEMBERS.length + ' 人）</button>' +
+      '<button class="btn" data-act="explog" style="padding:12px">工作日志导出（' + LOGS.length + ' 条）</button>' +
+    '</div>' +
+    '<div style="margin-top:12px;padding-top:12px;border-top:.5px solid #EFF3F9">' +
+      '<button class="btn p" data-act="expall" style="padding:11px 18px">导出全量 JSON 备份（含管理留言与操作留痕）</button></div>' +
+  '</div></div>' +
+  '<div class="note">导出文件名带口径基准日 ' + CASE_TODAY + '。正式版应改为服务端导出并加权限校验；本页导出来自内存样例，刷新后以初始口径复原。</div>';
+}
+
+/* ============================================================
+   渲染与路由
+   ============================================================ */
+function render(){
+  const v = VIEWS[A.view] || VIEWS.dash;
+  document.getElementById('vtitle').textContent = v.nm;
+  document.getElementById('vtag').textContent = A.view === 'dash' ? CASE_TODAY + ' 口径' : '';
+  document.getElementById('view').innerHTML = v.f();
+  const pendRev = CHANGES.filter(c => c.rv === '待复核').length;
+  document.getElementById('nav').innerHTML = Object.keys(VIEWS).map(k => {
+    let badge = '';
+    if (k === 'mat' && pendRev) badge = '<span class="n warn">' + pendRev + '</span>';
+    else if (k === 'task' && TASK_Q.length) badge = '<span class="n warn">' + TASK_Q.length + '</span>';
+    else if (k === 'dash') badge = '<span class="n">' + TASKS.length + '</span>';
+    else if (k === 'team') badge = '<span class="n">' + MEMBERS.length + '</span>';
+    return '<a href="#' + k + '" class="' + (A.view === k ? 'on' : '') + '">' + (k === 'exp' ? '数据导出' : VIEWS[k].nm) + badge + '</a>';
+  }).join('');
+}
+function go(v){
+  A.view = v;
+  location.hash = v;
+  render();
+  window.scrollTo(0, 0);
+  if (v === 'sys') setTimeout(loadSysOverview, 60);   /* v2.26：进入服务端设置页拉概览 */
+}
+
+/* ---------- 服务端设置（v2.26）---------- */
+function vSys(){
+  const srvOn = !!window.__SRV;
+  return '<div class="card"><div style="padding:12px 14px">' +
+    '<div style="font-size:12.6px;color:#3C5069;line-height:1.8">当前模式：<b>' +
+      (srvOn ? '已连接内测服务端（同源）' : (window.__API_BASE ? '自定义后端' : '演示模式 · 数据只在本机')) + '</b></div>' +
+    '<div class="f"><label>后端服务地址</label><input id="apiBase" placeholder="如 http://192.168.1.8:8770" value="' + esc(window.__API_BASE || '') + '"></div>' +
+    '<div class="mbtns"><button class="btn p" data-act="apisave">保存并重连</button>' +
+      '<button class="btn" data-act="apiclear">清除 · 回演示模式</button></div>' +
+    '<div class="mini" style="margin-top:6px" id="sysMsg">' +
+      (window.__API_BASE
+        ? '当前后端：' + esc(window.__API_BASE)
+        : '未配置后端地址。局域网内先启动后端（node server/server.js），再把它的地址填到这里，队员端 / 管理端即可共享同一份数据。') +
+    '</div>' +
+  '</div></div>' +
+  '<div class="card"><div class="hd"><b>服务端管理</b></div><div style="padding:12px 14px" id="sysBody">' +
+    (srvOn
+      ? '<div class="mini">正在读取服务端概览…</div>'
+      : '<div class="mini">未连接服务端。配置上方地址并连上后端后，这里可以修改口令、下线全部会话、下载数据备份。</div>') +
+  '</div></div>';
+}
+function loadSysOverview(){
+  const body = document.getElementById('sysBody');
+  if (!body || !window.__SRV) return;
+  bsrFetch('/api/admin/settings').then(r => r.json()).then(j => {
+    if (!j || !j.ok){
+      body.innerHTML = '<div class="mini">读取失败：' + esc((j && j.msg) || '无权限或未连接') + '</div>';
+      return;
+    }
+    const up = Math.max(0, Date.now() - new Date(j.startedAt).getTime());
+    const upTxt = Math.floor(up / 3600000) + ' 小时 ' + Math.floor(up % 3600000 / 60000) + ' 分';
+    const kb = (j.dbBytes / 1024).toFixed(1);
+    body.innerHTML =
+      '<table class="tbl"><tbody>' +
+        '<tr><th>服务端版本</th><td>' + esc(j.ver || '') + '</td><th>已运行</th><td>' + upTxt + '</td></tr>' +
+        '<tr><th>在线会话</th><td>' + j.sessions + ' 个</td><th>数据版本</th><td>rev ' + j.stateRev + '</td></tr>' +
+        '<tr><th>数据库大小</th><td>' + kb + ' KB</td><th>豆包 AI</th><td>' + (j.ai ? '已配置' : '未配置') + '</td></tr>' +
+        '<tr><th>跨域白名单</th><td>' + (j.cors ? '已启用' : '未启用') + '</td><th>队员数</th><td>' + j.members + '</td></tr>' +
+      '</tbody></table>' +
+      '<div class="f" style="margin-top:10px"><label>修改口令（队员端 + 管理端同时生效，现登录会话保留）</label>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+          '<input id="pwOld" type="password" placeholder="旧口令" autocomplete="off">' +
+          '<input id="pwNew" type="password" placeholder="新口令（8～64 位）" autocomplete="new-password">' +
+        '</div></div>' +
+      '<div class="mbtns">' +
+        '<button class="btn p" data-act="syspw">更新口令</button>' +
+        '<button class="btn" data-act="syslogout">下线全部会话</button>' +
+        '<button class="btn" data-act="sysbak">下载数据备份（JSON）</button>' +
+      '</div>';
+  }).catch(function(){
+    body.innerHTML = '<div class="mini">服务端暂不可达。</div>';
+  });
+}
+
+/* ---------- 我的中心（v2.39）----------
+   与前队员端 meC 同口径：证件式身份卡、0 值弱化不装热闹、纯平无渐变。
+   数据只取本会话真实值（A.hist / A.notes / 当前会话），不编造。 */
+function vMe(){
+  const me = A.me || {};
+  const srvOn = !!window.__SRV;
+  const ops = (A.hist || []).slice();
+  const pendRev = CHANGES.filter(c => c.rv === '待复核').length;
+  const notesN = Object.keys(A.notes || {}).length;
+  const draftN = DAILY.filter(d => d.st === '草稿').length;
+  const atTxt = me.at ? new Date(me.at).toLocaleString('zh-CN', { hour12:false }).replace(/\//g, '-') : '—';
+  const expTxt = (srvOn && me.exp)
+    ? new Date(me.exp).toLocaleString('zh-CN', { hour12:false }).replace(/\//g, '-')
+    : '随浏览器关闭失效';
+  const ini = (me.name || '管').slice(0, 1);
+
+  const fld = (k, v) =>
+    '<div><div style="font-size:10.6px;color:#7C90A9;letter-spacing:.04em">' + k + '</div>' +
+    '<div style="font-size:12.6px;color:#1C2B3A;margin-top:3px;line-height:1.55">' + v + '</div></div>';
+
+  /* 0 值弱化：有数才亮，没数照实显示，不装饰 */
+  const kpi = (v, lb, sm, warn) =>
+    '<div class="stat"><b style="color:' + (v > 0 ? '#0F2B4C' : '#9FB0C4') + '">' + v + '</b>' +
+    '<div class="l">' + lb + '</div>' +
+    '<div class="s" style="color:' + (warn ? '#BE5A12' : '#7A8CA1') + '">' + sm + '</div></div>';
+
+  const li = arr => arr.map(x => '<li style="margin:0 0 6px 16px;line-height:1.65">' + x + '</li>').join('');
+
+  return '<div class="card" style="margin-top:0;position:relative;overflow:hidden">' +
+    '<div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:#1B6BF2"></div>' +
+    '<div style="padding:18px 20px 16px 24px">' +
+      '<div style="display:flex;gap:14px;align-items:flex-start">' +
+        '<div style="width:52px;height:52px;border-radius:14px;background:#1B6BF2;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none">' + esc(ini) + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">' +
+            '<b style="font-size:19px;color:#0F2B4C;letter-spacing:.02em">' + esc(me.name || '管理员') + '</b>' +
+            '<span style="border:1px solid #F08A24;color:#B4640F;background:#FFF7EE;border-radius:6px;padding:1px 8px;font-size:10.8px">' + esc(me.role || '队务管理员') + '</span>' +
+          '</div>' +
+          '<div class="mono" style="margin-top:6px;letter-spacing:.08em;font-size:12px">ADMIN · ' + esc(me.id || 'admin') + '</div>' +
+          '<div style="font-size:11.4px;color:#7C90A9;margin-top:4px">管理员账号由队务发放 · 仅限本队管理使用 · 不开放注册</div>' +
+        '</div>' +
+        '<span class="pill ' + (srvOn ? 'p-ok' : 'p-mute') + '">' + (srvOn ? '服务端会话' : '本机演示') + '</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:15px;border-top:.5px solid #EEF2F8;padding-top:13px">' +
+        fld('登录方式', srvOn ? '服务端口令登录（HttpOnly 会话）' : '本机口令校验（数据只在本机）') +
+        fld('本次登录', atTxt) +
+        fld('会话有效期', expTxt) +
+      '</div>' +
+    '</div></div>' +
+
+    '<div class="cards" style="margin-top:14px">' +
+      kpi(ops.length, '本次会话操作留痕', ops.length ? '最近一次：' + esc(ops[0].at + ' ' + ops[0].txt).slice(0, 40) : '尚未产生管理动作') +
+      kpi(pendRev, '物资变更待复核', pendRev ? '需逐条确认后才算闭环' : '当前无待复核项', pendRev > 0) +
+      kpi(notesN, '已留管理员留言', notesN ? '日报复核意见，队员端可见' : '暂无留言', false) +
+      kpi(draftN, '日报仍为草稿', draftN ? '草稿不等于已发送' : '日报均已发送或已审核', draftN > 0) +
+    '</div>' +
+
+    '<div class="card"><div class="hd"><b>权限与边界</b><span class="r">当前会话可做 / 不做</span></div>' +
+      '<div class="bd" style="display:grid;grid-template-columns:1fr 1fr;gap:18px">' +
+        '<div><div style="font-size:12px;color:#1B7F4D;font-weight:600;margin-bottom:6px">可做</div>' +
+          '<ul style="font-size:12.4px;color:#3C5069">' +
+            li(['查看全队任务 / 物资 / 日报 / 知识库',
+                '分派与修改任务、指派负责人与截止日期',
+                '复核物资台账变更、给日报留管理员留言',
+                '导出任务 / 物资 / 名册 / 日志 CSV 与全量 JSON',
+                '服务端在线时：修改口令、下线全部会话、下载服务端备份']) +
+          '</ul></div>' +
+        '<div><div style="font-size:12px;color:#BE2F3D;font-weight:600;margin-bottom:6px">不做</div>' +
+          '<ul style="font-size:12.4px;color:#3C5069">' +
+            li(['代队员打卡、代队员提交日报（属队员端动作）',
+                '改写队员原始日志正文（只可留言，不改原文）',
+                '改动口径基准日与校验规则',
+                '演示模式下跨设备同步（数据仅在本机）']) +
+          '</ul></div>' +
+      '</div></div>' +
+
+    '<div class="card"><div class="hd"><b>快捷入口</b><span class="r">常用管理动作</span></div>' +
+      '<div class="bd" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">' +
+        '<button class="btn" data-act="goto" data-arg="task" style="padding:11px">去任务分派</button>' +
+        '<button class="btn" data-act="goto" data-arg="mat" style="padding:11px">去复核台账' + (pendRev ? '（' + pendRev + '）' : '') + '</button>' +
+        '<button class="btn" data-act="goto" data-arg="sys" style="padding:11px">服务端设置</button>' +
+        '<button class="btn" data-act="goto" data-arg="exp" style="padding:11px">数据导出</button>' +
+      '</div>' +
+      '<div class="bd" style="padding-top:0;display:flex;gap:10px;flex-wrap:wrap">' +
+        '<a class="btn" href="' + esc(window.scUrl ? window.scUrl('index.html') : 'index.html') + '" style="text-decoration:none;display:inline-block;line-height:1.5">↗ 打开队员工作台</a>' +
+        '<button class="btn d" data-act="logout">退出登录</button>' +
+      '</div></div>' +
+
+    '<div class="card"><div class="hd"><b>本次会话操作留痕</b><span class="r">仅本次登录可见 · 刷新即清（正式版写服务端审计）</span></div>' +
+      '<div class="bd">' +
+        (ops.length
+          ? '<div class="tl">' + ops.map(o => '<div class="it"><span class="at">' + esc(o.at) + '</span><span>' + esc(o.txt) + '</span></div>').join('') + '</div>'
+          : '<div style="font-size:12.4px;color:#7C90A9;line-height:1.7">本次会话还没有管理动作。<br>指派任务、复核台账、给日报留言后会实时记在这里。</div>') +
+      '</div></div>' +
+
+    '<div class="note">口令请到 <b>服务端设置</b> 里修改（服务端在线时对队员端与管理端同时生效）。本页身份取当前会话，演示模式不校验；正式版应改为服务端账号体系（分级权限 + 审计日志）。</div>';
+}
+
+/* ---------- 编辑 / 指派 / 新建弹层 ---------- */
+function memberOptions(sel){
+  return MEMBERS.map(m => '<option value="' + esc(m.name) + '"' + (sel === m.name ? ' selected' : '') + '>' +
+    m.member_id + ' ' + esc(m.name) + '（' + esc(m.role) + '）</option>').join('');
+}
+function taskForm(t){
+  const isNew = !t;
+  t = t || { id:'', pid:'P01', nm:'', who:'', due:'', pri:'中', st:'待开始' };
+  openModal('<h3>' + (isNew ? '新建任务（分派）' : '编辑 / 指派 · ' + t.id) + '</h3>' +
+    '<div class="f"><label>标题</label><input id="f_nm" value="' + esc(t.nm) + '"></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+      '<div class="f"><label>项目</label><select id="f_pid">' + PROJ.map(p => '<option value="' + p.id + '"' + (t.pid === p.id ? ' selected' : '') + '>' + p.id + ' ' + esc(p.nm) + '</option>').join('') + '</select></div>' +
+      '<div class="f"><label>状态</label><select id="f_st">' + ['待开始','进行中','待确认','已完成'].map(s => '<option' + (t.st === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>' +
+      '<div class="f"><label>负责人（按名册写入）</label><select id="f_who"><option value="">（待指派）</option>' + memberOptions(t.who) + '</select></div>' +
+      '<div class="f"><label>截止日期</label><input id="f_due" type="date" value="' + esc(t.due) + '"></div>' +
+    '</div>' +
+    '<div class="f"><label>优先级</label><select id="f_pri">' + ['高','中','低'].map(p => '<option' + (t.pri === p ? ' selected' : '') + '>' + p + '</option>').join('') + '</select></div>' +
+    '<div class="mbtns"><button class="btn" data-act="closemodal">取消</button>' +
+    '<button class="btn p" data-act="' + (isNew ? 'tsaveNew' : 'tsave') + '" data-arg="' + t.id + '">保存</button></div>');
+}
+
+/* ============================================================
+   事件
+   ============================================================ */
+document.body.addEventListener('click', function(e){
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  const arg = el.getAttribute('data-arg');
+  const t = id => TASKS.filter(x => x.id === id)[0];
+
+  if (act === 'goto') return go(arg);
+  if (act === 'closemodal') return closeModal();
+  if (act === 'logout') return confirmBox('退出登录', '退出后需重新输入口令才能进入管理后台。', 'logoutGo');
+  if (act === 'logoutGo'){
+    try { if (navigator.sendBeacon) navigator.sendBeacon('/api/logout', new Blob(['{}'], { type: 'text/plain' })); } catch (e) {}
+    sessionStorage.removeItem('bsr_admin_ok');
+    location.reload();
+    return;
+  }
+
+  /* 任务 */
+  if (act === 'tnew') return taskForm(null);
+  if (act === 'tedit') return taskForm(t(arg));
+  if (act === 'tsave'){
+    const x = t(arg); if (!x) return;
+    const nm = document.getElementById('f_nm').value.trim();
+    const who = document.getElementById('f_who').value;
+    const due = document.getElementById('f_due').value;
+    if (!nm) return toast('标题不能为空，未保存');
+    const chg = [];
+    if (x.nm !== nm) chg.push('标题');
+    if (x.who !== who) chg.push('负责人' + (who ? '→' + who : '（清空）'));
+    if (x.due !== due) chg.push('截止' + (due ? '→' + due : '（清空）'));
+    x.nm = nm; x.pid = document.getElementById('f_pid').value;
+    x.st = document.getElementById('f_st').value;
+    x.who = who; x.due = due; x.pri = document.getElementById('f_pri').value;
+    x.upd = CASE_TODAY + 'T' + nowHM() + ':00+08:00';
+    const reassign = x.who && chg.some(c => /^负责人/.test(c));
+    if (chg.length && (reassign || chg.some(c => /^标题|^截止/.test(c)))){
+      pushTaskNotify(reassign ? 'assign' : 'upd', x, chg.join('、'));
+    }
+    closeModal(); render();
+    logAdmin('编辑任务 ' + x.id + (chg.length ? '（' + chg.join('、') + '）' : '（无字段变化）'));
+    return toast(chg.length
+      ? '已保存：' + chg.join('、') + (reassign || chg.some(c => /^标题|^截止/.test(c)) ? ' · 已推送铃铛提醒' : '')
+      : '无字段变化');
+  }
+  if (act === 'tsaveNew'){
+    const nm = document.getElementById('f_nm').value.trim();
+    if (!nm) return toast('标题不能为空，未保存');
+    let n = 1;
+    /* v2.43 ID 顺延要同时扫已发布与待审核队列，防止审核中的 ID 被重复分配 */
+    TASKS.concat(TASK_Q).forEach(x => { const m = /^K(\d+)$/.exec(x.id); if (m) n = Math.max(n, +m[1] + 1); });
+    const id = 'K' + pad(n);
+    const who = document.getElementById('f_who').value;
+    TASK_Q.push({ qid:'Q' + Date.now(), id:id, pid:document.getElementById('f_pid').value, nm:nm, who:who,
+      due:document.getElementById('f_due').value, pri:document.getElementById('f_pri').value,
+      st:document.getElementById('f_st').value, upd:CASE_TODAY + 'T' + nowHM() + ':00+08:00',
+      at:CASE_TODAY + ' ' + nowHM(), by:(A.me && A.me.name) || '管理员' });
+    closeModal(); render();
+    logAdmin('提交任务 ' + id + '「' + nm + '」进审核队列' + (who ? '（负责人 ' + who + '）' : ''));
+    return toast('已提交审核：' + id + '。审核通过后才会推送给队员');
+  }
+  /* v2.43 审核通过：任务进 TASKS 并推铃铛，抵达队员端 */
+  if (act === 'qok'){
+    const qi = TASK_Q.findIndex(x => x.qid === arg);
+    if (qi < 0) return toast('该条已不在队列中');
+    const item = TASK_Q.splice(qi, 1)[0];
+    delete item.qid; delete item.at; delete item.by;
+    TASKS.push(item);
+    pushTaskNotify('new', item, item.who ? '指派给 ' + item.who : '尚未指派负责人');
+    closeModal(); render();
+    logAdmin('审核通过 ' + item.id + '「' + item.nm + '」，已推送全队铃铛');
+    return toast(item.id + ' 审核通过，铃铛提醒已推送全队');
+  }
+  /* v2.43 审核驳回：不进 TASKS，队员端不可见 */
+  if (act === 'qno'){
+    const qi = TASK_Q.findIndex(x => x.qid === arg);
+    if (qi < 0) return toast('该条已不在队列中');
+    const item = TASK_Q.splice(qi, 1)[0];
+    closeModal(); render();
+    logAdmin('驳回任务 ' + item.id + '「' + item.nm + '」，未推送队员');
+    return toast(item.id + ' 已驳回，未推送给队员');
+  }
+  /* 服务端设置（v2.26） */
+  if (act === 'apisave'){
+    const err = window.saveApi(document.getElementById('apiBase').value);
+    if (err){ document.getElementById('sysMsg').textContent = err; return; }
+    return location.reload();
+  }
+  if (act === 'apiclear'){ window.saveApi(''); return location.reload(); }
+  if (act === 'syspw'){
+    const o = document.getElementById('pwOld').value, n = document.getElementById('pwNew').value;
+    if (!o || !n) return toast('旧口令与新口令都要填');
+    if (n.length < 8 || n.length > 64) return toast('新口令长度需 8～64 位');
+    bsrFetch('/api/admin/settings/password', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ old: o, next: n }) })
+      .then(r => r.json()).then(j => {
+        toast((j && j.msg) || (j && j.ok ? '口令已更新' : '更新失败'));
+        if (j && j.ok) logAdmin('修改了服务端口令');
+        loadSysOverview();
+      }).catch(() => toast('服务端暂不可达'));
+    return;
+  }
+  if (act === 'syslogout'){
+    return confirmBox('下线全部会话', '所有登录（含本页）都会退出，需要重新登录。确定执行？', 'syslogoutGo');
+  }
+  if (act === 'syslogoutGo'){
+    bsrFetch('/api/admin/settings/logout-all', { method: 'POST' })
+      .then(r => r.json()).then(j => {
+        logAdmin('下线全部会话' + (j && j.cleared ? '（' + j.cleared + ' 个）' : ''));
+        try { sessionStorage.removeItem('bsr_admin_ok'); } catch (e) {}
+        location.reload();
+      }).catch(() => toast('服务端暂不可达'));
+    return;
+  }
+  if (act === 'sysbak'){
+    bsrFetch('/api/admin/settings/backup').then(r => r.json()).then(j => {
+      if (!j || !j.ok) return toast((j && j.msg) || '备份失败');
+      dlFile('bsr-workbench-backup_' + CASE_TODAY + '.json', JSON.stringify(j, null, 2), 'application/json');
+      logAdmin('下载服务端数据备份（rev ' + (j.state ? j.state.rev : 0) + '）');
+      toast('备份已下载');
+    }).catch(() => toast('服务端暂不可达'));
+    return;
+  }
+
+  if (act === 'tdone'){
+    const x = t(arg); if (!x || x.st === '已完成') return;
+    confirmBox('标记完成 · ' + x.id, '将「' + esc(x.nm) + '」标记为已完成？该操作会体现在统计与项目进度里。', 'tdoneGo', arg);
+    return;
+  }
+  if (act === 'tdoneGo'){
+    const x = t(arg); if (!x) return;
+    x.st = '已完成'; x.upd = CASE_TODAY + 'T' + nowHM() + ':00+08:00';
+    closeModal(); render();
+    logAdmin('任务 ' + x.id + ' 标记完成');
+    return toast(x.id + ' 已完成');
+  }
+
+  /* 物资 */
+  if (act === 'b2ask'){
+    confirmBox('导入 B2 追加批次',
+      '将应用 2 行盘点数据：<br>· <b>M03 对讲机 6 台 → 5 台</b>（实存少 1 台）<br>· <b>新增 M11 应急照明灯 1 套</b><br>' +
+      '对应验收用例 M-T04；导入后产生 2 条变更，需逐条复核确认。', 'b2go');
+    return;
+  }
+  if (act === 'b2go'){
+    B2_ROWS.forEach(r => {
+      const old = MATS.filter(m => m.id === r.id)[0];
+      if (old) { Object.assign(old, r); }
+      else MATS.push(Object.assign({}, r));
+    });
+    A.b2done = true;
+    BATCHES[1].at = '2026-10-31 09:20（管理端导入）';
+    closeModal(); render();
+    logAdmin('导入 B2 追加批次：M03 改 5 台、新增 M11');
+    return toast('B2 已导入：台账 11 个 ID，2 条变更待复核');
+  }
+  if (act === 'rvok'){
+    const c = CHANGES[+arg]; if (!c || c.rv !== '待复核') return;
+    confirmBox('复核确认 · ' + c.id + ' ' + c.f,
+      '确认变更 <b>' + esc(c.a) + ' → ' + esc(c.b) + '</b>（' + esc(c.why) + '）？确认后进入已复核留痕。', 'rvokGo', arg);
+    return;
+  }
+  if (act === 'rvokGo'){
+    const c = CHANGES[+arg]; if (!c) return;
+    c.rv = '已复核';
+    closeModal(); render();
+    logAdmin('复核确认变更 ' + c.id + ' ' + c.f + ' → ' + c.b);
+    return toast(c.id + ' ' + c.f + ' 变更已复核');
+  }
+
+  /* 日报留言 */
+  if (act === 'noted'){
+    const inp = document.querySelector('[data-note="' + arg + '"]');
+    if (!inp) return;
+    A.notes[arg] = inp.value.trim();
+    logAdmin('日报 ' + arg + ' 保存管理员留言');
+    render();
+    return toast('留言已保存，队员端可见（演示口径）');
+  }
+
+  /* 导出 */
+  if (act === 'exptask') return exportTasks();
+  if (act === 'expmat') return exportMats();
+  if (act === 'expmem') return exportMembers();
+  if (act === 'explog') return exportLogs();
+  if (act === 'expall') return exportAll();
+});
+
+/* 筛选控件（change / input） */
+document.body.addEventListener('change', function(e){
+  const el = e.target, act = el.getAttribute('data-act');
+  if (act === 'tfpid'){ A.tf.pid = el.value; render(); }
+  if (act === 'tfst'){ A.tf.st = el.value; render(); }
+  if (act === 'mfst'){ A.mf.st = el.value; render(); }
+  if (act === 'mfcat'){ A.mf.cat = el.value; render(); }
+});
+document.body.addEventListener('input', function(e){
+  const el = e.target;
+  if (el.getAttribute && el.getAttribute('data-act') === 'tfq'){
+    A.tfq = el.value.trim();
+    /* 输入即筛，但不重建输入框本身 */
+    const list = TASKS.filter(t =>
+      (!A.tf.pid || t.pid === A.tf.pid) && (!A.tf.st || t.st === A.tf.st) &&
+      (!A.tfq || (t.nm + t.id + (t.who || '')).indexOf(A.tfq) >= 0));
+    const tb = document.querySelector('.tbl tbody');
+    if (tb) tb.innerHTML = list.length ? taskRowsHtml(list) : '<tr><td colspan="9" style="color:#5B7392">没有符合筛选条件的任务</td></tr>';
+  }
+});
+function taskRowsHtml(list){
+  return list.map(t => {
+    const late = t.due && t.due <= CASE_TODAY && t.st !== '已完成';
+    return '<tr><td><span class="mono">' + t.id + '</span></td>' +
+      '<td>' + esc(projNm(t.pid)) + '</td><td><b>' + esc(t.nm) + '</b></td>' +
+      '<td>' + (t.who ? esc(t.who) : '<span class="pill p-bad">待指派</span>') + '</td>' +
+      '<td>' + (t.due ? esc(t.due) + (late ? ' <span class="pill p-bad">已到期</span>' : '') : '<span class="pill p-wait">待确认</span>') + '</td>' +
+      '<td>' + esc(t.pri) + '</td><td>' + stPill(t.st) + '</td>' +
+      '<td style="color:#8598AE;font-size:11.4px">' + fmtUpd(t.upd) + '</td>' +
+      '<td style="white-space:nowrap">' +
+        (t.st !== '已完成' ? '<button class="btn" style="margin-right:6px" data-act="tdone" data-arg="' + t.id + '">标记完成</button>' : '') +
+        '<button class="btn" data-act="tedit" data-arg="' + t.id + '">编辑 / 指派</button></td></tr>';
+  }).join('');
+}
+document.getElementById('mask').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+window.addEventListener('hashchange', function(){
+  const v = location.hash.replace('#', '');
+  if (VIEWS[v] && v !== A.view){ A.view = v; render(); }
+});
+
+/* ============================================================
+   服务端同步（真实内测）：与管理端/队员端共用 server.js 的同一份状态
+   ============================================================ */
+let SRV_REV = 0, SRV_TIMER = null, SRV_PENDING = false;
+function srvSnapshot(){
+  const st = { v: 1,
+    TASKS: TASKS, MATS: MATS, CHANGES: CHANGES, BATCHES: BATCHES, PROJ: PROJ,
+    coachRoles: COACH_ROLES, NOTIF: NOTIF, TASK_Q: TASK_Q,
+    admin: { b2done: A.b2done, notes: A.notes } };
+  return st;
+}
+function hydrateInPlace(dst, src){
+  if (!Array.isArray(dst) || !Array.isArray(src)) return;
+  dst.length = 0;
+  Array.prototype.push.apply(dst, src);
+}
+function srvHydrate(st){
+  hydrateInPlace(TASKS, st.TASKS); hydrateInPlace(MATS, st.MATS);
+  hydrateInPlace(CHANGES, st.CHANGES);
+  if (typeof BATCHES !== 'undefined' && st.BATCHES) hydrateInPlace(BATCHES, st.BATCHES);
+  /* v2.42 队员端点开铃铛后回写已读，管理端同步 */
+  if (Array.isArray(st.NOTIF)) hydrateInPlace(NOTIF, st.NOTIF);
+  /* v2.43 审核队列：与队员端共用状态库，队员端忽略此键 */
+  if (Array.isArray(st.TASK_Q)) hydrateInPlace(TASK_Q, st.TASK_Q);
+  (st.PROJ || []).forEach(function(p, i){
+    if (PROJ[i] && PROJ[i].id === p.id){ for (var k in p){ if (Object.prototype.hasOwnProperty.call(p, k)) PROJ[i][k] = p[k]; } }
+  });
+  if (st.admin){ A.b2done = !!st.admin.b2done; A.notes = st.admin.notes || {}; }
+  if (st.coachRoles && typeof st.coachRoles === 'object') COACH_ROLES = st.coachRoles;
+  /* v2.40 指挥台：把队员端的作业态（速报/安全/评估/物资流水/预警）接过来只读展示 */
+  if (st.S && st.S.emg && typeof st.S.emg === 'object') window.__OPS_ST = st.S.emg;
+}
+function srvLoad(){
+  return bsrFetch('/api/state').then(function(r){
+    if (r.status === 401){ location.reload(); throw new Error('unauth'); }
+    return r.json();
+  }).then(function(j){
+    if (!j || !j.ok) throw new Error('state');
+    if (j.empty){ srvPush(); window.__SRV_MSG = '已连接内测服务端 · 样例数据首次落库'; }
+    else { SRV_REV = j.rev || 0; srvHydrate(j.state); window.__SRV_MSG = '已连接内测服务端 · 数据已恢复（rev ' + SRV_REV + '）'; }
+  });
+}
+function srvPush(){
+  SRV_PENDING = true;
+  return bsrFetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rev: SRV_REV, state: srvSnapshot() }) }).then(function(r){
+      if (r.status === 401){ location.reload(); return null; }
+      return r.json().then(function(j){ return { code: r.status, j: j }; });
+    }).then(function(x){
+      SRV_PENDING = false;
+      if (!x) return;
+      if (x.code === 409){
+        SRV_REV = x.j.rev || 0;
+        bsrFetch('/api/state').then(function(r){ return r.json(); }).then(function(j2){
+          if (j2 && j2.ok){ srvHydrate(j2.state); SRV_REV = j2.rev; render(); toast('数据刚被队员端更新，本页已刷新到最新'); }
+        });
+        return;
+      }
+      if (x.j && x.j.ok) SRV_REV = x.j.rev;
+    }).catch(function(){ SRV_PENDING = false; });
+}
+function scheduleSync(){
+  clearTimeout(SRV_TIMER);
+  SRV_TIMER = setTimeout(srvPush, 900);
+}
+function srvPoll(){
+  if (SRV_PENDING) return;
+  bsrFetch('/api/state').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (j && j.ok && !j.empty && j.rev > SRV_REV && !SRV_PENDING){
+      SRV_REV = j.rev;
+      srvHydrate(j.state);
+      render();
+    }
+  }).catch(function(){});
+}
+setInterval(srvPoll, 20000);
+window.addEventListener('beforeunload', function(){
+  if (!navigator.sendBeacon) return;
+  try {
+    navigator.sendBeacon('/api/state?beacon=1',
+      new Blob([JSON.stringify({ rev: SRV_REV, state: srvSnapshot() })], { type: 'text/plain' }));
+  } catch (e) { /* file:// 等不支持 sendBeacon 的环境忽略 */ }
+});
+/* 管理动作即落库：toast 是操作汇合点。
+   在线 → 推服务端；演示/静态托管 → 落本机 localStorage（v2.26：此前演示模式
+   新建/修改任务只存在内存里，刷新即丢、队员端也看不到，表现为「保存了却不更新」。） */
+const _toastA = toast;
+toast = function(msg){ _toastA(msg); if (window.__SRV) scheduleSync(); else demoSave(); };
+
+/* ---- 演示模式持久化（v2.26）：与队员端共用同一 key，顶层键合并不互相覆盖 ---- */
+var DEMO_KEY = 'bsr_demo_state';
+function demoSave(){
+  try{
+    var prev = {};
+    try{ prev = JSON.parse(localStorage.getItem(DEMO_KEY) || '{}') || {}; }catch(e){ prev = {}; }
+    var st = srvSnapshot();
+    for (var k in st){ if (Object.prototype.hasOwnProperty.call(st, k)) prev[k] = st[k]; }
+    localStorage.setItem(DEMO_KEY, JSON.stringify(prev));
+  }catch(e){ /* 存储被禁时忽略，与队员端同策略 */ }
+}
+function demoLoad(){
+  try{
+    var raw = localStorage.getItem(DEMO_KEY);
+    if (!raw) return false;
+    var st = JSON.parse(raw);
+    if (!st || !Array.isArray(st.TASKS)) return false;
+    srvHydrate(st);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ============================================================
+   登录门禁
+   ============================================================ */
+(function(){
+  const PW = 'bsr@2026', KEY = 'bsr_admin_ok', COOL = 30000, LIFE = 12 * 3600 * 1000;
+  let tries = 0;
+  const $g = id => document.getElementById(id);
+  function ok(){
+    let v = null;
+    try { v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { v = null; }
+    return !!(v && v.at && Date.now() - v.at < LIFE);
+  }
+  function enter(srv){
+    window.__SRV = !!srv;   /* v2.26 修复：此前管理端从不设置 __SRV，导致连上服务端后
+                               任务保存的 scheduleSync 永远不触发 —— 「发布/修改任务无法更新」的真正根因 */
+    /* v2.39 我的中心：写入当前登录身份 + 顶栏显示登录人 */
+    A.me = { id:'admin', name:'管理员', role:'队长 / 队务管理员', srv:!!srv, at:Date.now(), exp:0 };
+    const wt = document.getElementById('whoTxt');
+    if (wt) wt.textContent = '管理员 · 队长';
+    $g('gate').style.display = 'none';
+    document.getElementById('app').classList.add('on');
+    if (!srv) demoLoad();   /* v2.26：演示模式先恢复本机上次数据（任务/物资等） */
+    const h = location.hash.replace('#', '');
+    const start = function(){ go(VIEWS[h] ? h : 'dash'); };
+    if (srv){
+      bsrFetch('/api/me').then(r => r.json()).then(function(j){
+        if (j && j.ok && j.member){ A.me.exp = j.member.at || 0; if (A.view === 'me') render(); }
+      }).catch(function(){});
+      srvLoad().catch(function(){}).then(function(){
+        start();
+        if (window.__SRV_MSG) toast(window.__SRV_MSG);
+      });
+    } else start();
+  }
+  function lockLeft(){
+    let t = 0;
+    try { t = +(localStorage.getItem('bsr_admin_lock') || 0); } catch (e) { t = 0; }
+    return Math.max(0, t - Date.now());
+  }
+  function tick(){
+    const left = lockLeft();
+    if (left <= 0){ $g('gbtn').disabled = false; $g('gbtn').textContent = '登 录'; return; }
+    $g('gbtn').disabled = true;
+    $g('gbtn').textContent = '请 ' + Math.ceil(left / 1000) + ' 秒后再试';
+    setTimeout(tick, 400);
+  }
+  function submit(){
+    const left = lockLeft();
+    if (left > 0){ $g('gerr').textContent = '错误次数过多，请 ' + Math.ceil(left / 1000) + ' 秒后再试。'; return; }
+    const pw = $g('gpw').value;
+    const localCheck = function(){
+      $g('gbtn').disabled = false; tick();
+      if (pw === PW){
+        tries = 0;
+        try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now() })); } catch (e) {}
+        enter(false);
+        return;
+      }
+      tries++;
+      if (tries >= 3){
+        try { localStorage.setItem('bsr_admin_lock', String(Date.now() + COOL)); } catch (e) {}
+        $g('gerr').textContent = '口令连续 3 次不正确，请 30 秒后再试（当前未连服务端，演示模式）。';
+        tick(); return;
+      }
+      $g('gerr').textContent = '口令不正确，还可尝试 ' + (3 - tries) + ' 次。';
+    };
+    $g('gbtn').disabled = true; $g('gbtn').textContent = '验证中…';
+    if (location.protocol === 'file:'){ return localCheck(); }   /* file:// 直开 = 演示模式 */
+    /* 服务端登录优先；连不上服务端才回退本地演示校验 */
+    bsrFetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pw: pw }) })
+      .then(r => r.json().then(j => ({ code: r.status, j: j })))
+      .then(x => {
+        $g('gbtn').disabled = false; tick();
+        if (x.code === 404) return localCheck();   /* v2.43：登录端点不存在 = 未部署服务端，回退演示校验 */
+        if (x.j && x.j.ok){
+          tries = 0;
+          try { window.saveTok(x.j.token || ''); } catch (e) {}
+          try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now() })); } catch (e) {}
+          enter(true);
+          return;
+        }
+        if (x.code === 429){
+          $g('gerr').textContent = (x.j && x.j.msg) || '失败次数过多，账号锁定 15 分钟。'; return;
+        }
+        tries++;
+        if (tries >= 3){
+          try { localStorage.setItem('bsr_admin_lock', String(Date.now() + COOL)); } catch (e) {}
+          $g('gerr').textContent = '口令连续 3 次不正确，请 30 秒后再试（服务端连错 5 次锁 15 分钟）。';
+          tick(); return;
+        }
+        $g('gerr').textContent = (x.j && x.j.msg) || ('口令不正确，还可尝试 ' + (3 - tries) + ' 次。');
+      })
+      .catch(localCheck);
+  }
+  $g('gbtn').addEventListener('click', submit);
+  $g('gpw').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  /* v2.38：门禁口令明示 + 点按填入（正式版删除此块即可） */
+  (function(){
+    const el = document.getElementById('gatePwFill');
+    if (!el) return;
+    const fill = () => { const i = document.getElementById('gpw'); if (i){ i.value = 'bsr@2026'; i.focus(); } };
+    el.addEventListener('click', fill);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fill(); } });
+  })();
+
+  /* 启动判定：服务端在线 → 一切以服务端会话为准；不在线 → 演示回退 */
+  tick();
+  if (location.protocol === 'file:'){ if (ok()) enter(false); return; }
+  bsrFetch('/api/me').then(r => {
+    const ct = (r.headers.get('content-type') || '').toLowerCase();
+    if (ct.indexOf('json') === -1) return 'nobackend';   /* 静态托管等无后端环境 */
+    return r.ok ? r.json() : null;
+  }).then(j => {
+    if (j === 'nobackend'){ if (ok()) enter(false); return; }   /* 后端不存在 → 演示回退 */
+    if (j && j.ok && j.role === 'admin'){
+      try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now() })); } catch (e) {}
+      enter(true);
+    } else if (j && j.ok){
+      $g('gerr').textContent = '当前浏览器是队员端会话（' + j.member.name + '）。请先退出，再用管理员口令登录。';
+    } else if (j === null){
+      $g('gerr').textContent = '服务端在线，请输入管理员口令登录。';
+    }
+  }).catch(function(){ if (ok()) enter(false); });
+})();
+
+/* v2.40 指挥台：角色指派（写 coachRoles 顶层键，队员端登录时读回） */
+document.addEventListener('change', function(e){
+  const sel = e.target.closest('[data-crole]');
+  if (!sel) return;
+  const mid = sel.getAttribute('data-crole');
+  const m = MEMBERS.filter(x => x.member_id === mid)[0];
+  COACH_ROLES[mid] = sel.value;
+  if (typeof toast === 'function') toast('已指派 ' + (m ? m.name : mid) + ' 为「' + sel.value + '」');
+});
+</script>
+</body>
+</html>
